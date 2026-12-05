@@ -755,22 +755,43 @@ protocol are in [`END-GOAL-PLAN.md`](END-GOAL-PLAN.md). This file remains the sh
   two adjacent prop elements shared one React key (plus a secondary synchronous-setState-from-Yjs
   tearing class, both documented in `DEVELOPMENT.md` gotchas and asserted by the wave evidence,
   which requires the generator section count to stay at one). The engine was stopped through the
-  product toggle after the run and the VRAM release is recorded in the evidence. Remaining
-  unverified gates cluster into: generation/evaluation layers (P-25/P-26/P-30/P-31) and the
-  S-02/S-03/S-06 environment gates (network observation, clean install).
+  product toggle after the run and the VRAM release is recorded in the evidence. Wave 10
+  (2026-12-05, `PACKAGED-UI-WAVE10-2026-12-05.json`) closed the evaluation trio on the same
+  signed 0.1.28 install with the bundled engine doing every generation: a heuristic check run
+  through the packaged checker landed one shared verdict with rationale, uncertainty, and a
+  citation whose span the harness independently re-verified against the exact policy snapshot,
+  and cancelling a running check added nothing (P-26); a paused rerun queue bound to an
+  immutable policy version was started, paused mid-generation (INTERRUPTED attempt preserved),
+  resumed to completion, and a second queue survived a hard kill of the app process tree
+  mid-item — the relaunched app showed durable progress, auto-resumed, and completed with the
+  pre-crash item's run id byte-identical (P-30); the comparison panel derived the exact
+  transition matrix from the two completed queues, exported verifiable JSON through the
+  OS-native save dialog whose sha256 recomputes from its own payload and matches the UI
+  checksum, and re-comparison was deterministic (P-31, artifact committed as
+  `PACKAGED-UI-WAVE10-COMPARISON-2026-12-05.json`). The wave's first run exposed and fixed two
+  real product defects in the local structured-output path: the engine fenced its JSON in
+  markdown (fixed with decode-time `response_format` json_schema grammars, which llama.cpp
+  compiles to GBNF so fences and schema violations cannot be emitted at all) and model citation
+  offsets were unreliable arithmetic (fixed by recomputing spans from verbatim quotes in code,
+  fabricated quotes still failing closed) — both documented in `DEVELOPMENT.md` gotchas with
+  regression tests. Run finding for the roadmap: a killed GUI orphans its llama-server child;
+  the relaunched app adopts the listening port but its toggle cannot stop a process it did not
+  spawn — orphan-engine adoption for lifecycle control is a candidate. Remaining unverified
+  gates: P-25 (provider review under hostile streams) and the S-02/S-03/S-06 environment gates
+  (network observation, clean install).
 
 ## Current completion snapshot
 
-The machine-readable end-goal ledger currently contains **42 capabilities**: **7 are
-`implemented_unverified`, 0 are `planned`, and 35 are `verified`** — S-01 and S-07
+The machine-readable end-goal ledger currently contains **42 capabilities**: **4 are
+`implemented_unverified`, 0 are `planned`, and 38 are `verified`** — S-01 and S-07
 (2026-10-29), then the wave series through 2026-11-06 (see above), P-22, P-33, and S-04
-(2026-12-05), and most recently P-07, P-16, and P-17 (wave 9, 2026-12-05), every one
+(2026-12-05), P-07, P-16, and P-17 (wave 9, 2026-12-05), and most recently P-26, P-30, and
+P-31 (wave 10, 2026-12-05), every one
 physically verified in the installed application(s) through the LAN MCP control plane and
 CDP-driven packaged UI. MCP onboarding improves
 operability and automated testing but does not close a research-workflow capability by itself.
-The seven still unverified are provider review and the heuristic checker (P-25/P-26), the
-rerun queue and comparison view (P-30/P-31), network observation (S-02/S-06), and the
-clean-install first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
+The four still unverified are provider review under hostile streams (P-25), network
+observation (S-02/S-06), and the clean-install first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
 `docs/audits/CAPABILITIES.json`.
 
 ## Next (in intended order)

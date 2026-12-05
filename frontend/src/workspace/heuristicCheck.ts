@@ -201,6 +201,38 @@ export function validateHeuristicCheckOutput(
   }
 }
 
+/**
+ * The verbatim quote is the evidence; the offsets are arithmetic. Models
+ * reliably produce exact quotes and unreliably produce UTF-16 offsets, so the
+ * stated start/end are treated as hints: when they do not already address the
+ * quote, the quote is located in the policy snapshot at or after the previous
+ * citation's end and the offsets are recomputed. A quote that does not occur
+ * verbatim in that region is left untouched for the strict validator to
+ * reject, so fabricated or out-of-order evidence still fails closed.
+ */
+export function resolveHeuristicCitationOffsets(policyText: string, value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value
+  const output = value as Record<string, unknown>
+  if (!Array.isArray(output.citations)) return value
+  let priorEnd = 0
+  const citations = output.citations.map((citation) => {
+    if (!citation || typeof citation !== 'object' || Array.isArray(citation)) return citation
+    const entry = citation as Record<string, unknown>
+    if (typeof entry.quote !== 'string' || entry.quote.length === 0) return citation
+    const stated = Number.isSafeInteger(entry.start) && Number.isSafeInteger(entry.end) &&
+      (entry.start as number) >= priorEnd && policyText.slice(entry.start as number, entry.end as number) === entry.quote
+    if (stated) {
+      priorEnd = entry.end as number
+      return citation
+    }
+    const start = policyText.indexOf(entry.quote, priorEnd)
+    if (start < 0) return citation
+    priorEnd = start + entry.quote.length
+    return { ...entry, start, end: priorEnd }
+  })
+  return { ...output, citations }
+}
+
 export async function runHeuristicCheck(
   adapter: HeuristicCheckAdapter,
   request: HeuristicCheckRequest,
@@ -213,7 +245,7 @@ export async function runHeuristicCheck(
     const value = await adapter.evaluate(Object.freeze(structuredClone(request)), signal, attempt)
     if (signal.aborted) throw new DOMException('Heuristic check cancelled', 'AbortError')
     try {
-      return validateHeuristicCheckOutput(request, value)
+      return validateHeuristicCheckOutput(request, resolveHeuristicCitationOffsets(request.policyText, value))
     } catch (error) {
       lastValidationError = error instanceof Error ? error : new Error('Heuristic checker output validation failed')
     }

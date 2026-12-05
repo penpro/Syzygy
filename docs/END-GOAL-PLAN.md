@@ -210,7 +210,7 @@ P-11 is `implemented_unverified`.
 P-04 now has a Penumbra-original typed Yjs domain service and deterministic headless evidence for
 concurrent add, independent field edit, attributed edit history, and delete-versus-edit without
 resurrection. The decisive dual-UI gate passed physically on 2026-11-06: concurrent heuristic creation fired simultaneously in BOTH installed applications converged into both real heuristic lists with matching zero-invalid integrity counts (DUAL-PACKAGED-UI-WAVE6-2026-11-06.json), so P-04 is verified — the product exposes create plus example add/remove, and edit/delete convergence remains covered by the deterministic headless domain gates. The visible block editor,
-examples and the P-26 explainable checker are now separate implemented-unverified slices; broader evaluation and packaged interaction remain open.
+examples are separate slices; the P-26 explainable checker passed its packaged gate on 2026-12-05 (wave 10, `PACKAGED-UI-WAVE10-2026-12-05.json`): a live local check run through the installed product landed one shared verdict with rationale, uncertainty, and a citation whose span the harness re-verified independently against the exact policy snapshot, and cancelling a running check added no shared result — so P-26 is `verified`. The passing run required two product fixes now under regression test: decode-time `response_format` grammars (the engine fenced its JSON in markdown) and verbatim-quote citation offset recovery (model offset arithmetic is unreliable; fabricated quotes still fail closed).
 
 P-23/P-27 now have a Penumbra-original immutable version domain service. Canonical structured
 policy snapshots, lineage, scenario references, participant identity, display-name-at-save,
@@ -944,17 +944,29 @@ after reload); the replicated collaboration surface is the shared proposal/decis
 P-30 now has a persistent exact-version/exact-scenario rerun queue with bounded peer-namespaced
 events, sequential local/API execution, begin-before-send and atomic completion, crash resume,
 pause/cancel/retry, a two-minute item deadline, 30-second progress heartbeats, product controls,
-and body-free MCP integrity counts. Live-provider quality, authenticated identity, and packaged
-two-install crash/convergence remain unproven; portable interchange is proven separately by P-33, so P-30 is
-`implemented_unverified`.
+and body-free MCP integrity counts. The packaged gate passed on 2026-12-05 (wave 10,
+`PACKAGED-UI-WAVE10-2026-12-05.json`): a paused queue bound to an immutable policy version was
+created, started, paused mid-generation (the active attempt preserved as INTERRUPTED at 1/3),
+resumed to completion with explicit unsigned-attribution status honestly reported, and a second
+queue survived a hard kill of the running app's process tree mid-item — the relaunched install
+showed durable progress, auto-resumed, and completed with the pre-crash item's run id
+byte-identical — so P-30 is `verified`. Live-provider quality, authenticated identity, and
+two-install convergence remain roadmap hardening; portable interchange is proven separately by
+P-33.
 
 P-31 now derives a deterministic neutral transition matrix from two completed queues only when
 project, document, prompt, scenario identities, and exact scenario revisions match. The side-by-side
 product surface and 24-MB open JSON export retain verified policy snapshots, exact scenario and result
 bodies, route/model/run/attribution, explicit missing seed/sampler/model-hash metadata, canonical order,
-and recomputed SHA-256/identity/summary checks. MCP exposes only compatible-pair count. Live-provider
-reproducibility, causal or semantic improvement, authenticated identity, and packaged pointer/save
-interaction remain unproven, so it is `implemented_unverified`.
+and recomputed SHA-256/identity/summary checks. MCP exposes only compatible-pair count. The
+packaged gate passed on 2026-12-05 (wave 10, `PACKAGED-UI-WAVE10-2026-12-05.json`): the product
+comparison of two completed exact-compatible queues derived the correct transition matrix, the
+export went through the OS-native save dialog, the exported JSON's embedded sha256 recomputed
+exactly from its own payload and matched the checksum prefix shown in the UI, repeating the
+comparison was deterministic, and the artifact itself is committed
+(`PACKAGED-UI-WAVE10-COMPARISON-2026-12-05.json`) — so P-31 is `verified`. Live-provider
+reproducibility, causal or semantic improvement, and authenticated identity remain roadmap
+hardening.
 
 P-33 now publishes a strict Draft 2020-12 v2 `syzygy-scenario-pack` schema and retains the CC0 v1
 sample as a compatibility fixture, with a

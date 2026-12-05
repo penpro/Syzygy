@@ -1,0 +1,93 @@
+{
+  "runDate": "2026-12-05T06:40:29.171Z",
+  "runId": "mxa1mqcz",
+  "mode": "packaged-ui-wave10-heuristics-reruns-comparison",
+  "environment": "Signed 0.1.28 install on Windows, packaged UI driven over the WebView2 debugger (loopback only). Fixture (project, two-paragraph policy, immutable policy version, two scenarios with turns) created through the live LAN MCP tools; P-26 heuristic checks, P-30 versioned rerun queues, and P-31 comparison/export exercised entirely through the product's own controls. The bundled local engine (supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf) served every generation. The P-30 crash gate tree-killed the GUI process mid-queue (resolved deterministically as the owner of the CDP debug port, never by process name) and relaunched the installed exe; the P-31 export went through the OS-native save dialog driven by desktop automation.",
+  "checks": {
+    "fixture: immutable policy version saved through automation": true,
+    "P-26 local provider is selectable and ready in the packaged checker": true,
+    "P-26 local heuristic check lands one shared verdict with rationale and uncertainty": true,
+    "P-26 every cited span equals the exact policy snapshot slice at its stated offsets": true,
+    "P-26 cancelling a running check adds no shared result": true,
+    "P-30 paused queue created for the exact scenario revisions against the immutable policy version": true,
+    "P-30 pause interrupts the active attempt and resume completes within bounded attempts": true,
+    "P-30 queue results retain outcome, rationale, uncertainty, and explicit device attribution": true,
+    "P-30 app kill mid-run leaves durable progress and the relaunched app resumes to completion": true,
+    "P-31 comparison derives the exact transition matrix from two compatible completed queues": true,
+    "P-31 export writes schema-valid verifiable JSON whose checksum recomputes from its own payload": true,
+    "P-31 repeated comparison of the same queues is deterministic": true
+  },
+  "passed": true,
+  "engineModel": "supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+  "vramBefore": "20424 MiB, 24564 MiB",
+  "vramEngine": "20375 MiB, 24564 MiB",
+  "vramAfter": "22004 MiB, 24564 MiB",
+  "policySnapshotLength": 269,
+  "policyVersionId": "b8c3a7b34fb038335f07d5e04ff36c62d4725608e2f78ae060eb0aab37babb9f",
+  "deviceDirectoryOffered": false,
+  "heuristicStatus": "Shared result saved without a device signature · signing-or-registration-unavailable",
+  "heuristicResult": {
+    "meta": "PASS · local · supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf · PC 1",
+    "rationaleLength": 386,
+    "uncertaintyLength": 15,
+    "citations": 1,
+    "runMeta": "PASS · local · supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf · PC 1 | Policy offsets 0–130 | run heuristic-check-eae28cef-fd79-4d48-939c-9cfeb07683ac · source policy-content-v1-8921e428"
+  },
+  "citations": [
+    { "start": 0, "end": 130, "quoteLength": 130, "matchesPolicySlice": true }
+  ],
+  "cancel": {
+    "statusText": "Heuristic check cancelled; no result was added.",
+    "resultsAfterCancel": 1
+  },
+  "queueAPaused": "PAUSED · 0/2 · local · supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+  "queueAPauseMidRun": {
+    "meta": "PAUSED · 0/2 · local · supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+    "statusText": "Queue aborted; exact progress is preserved.",
+    "items": [
+      "INTERRUPTED · attempt 1/3 · scenario w10-scn-a-mxa1mqcz",
+      "PENDING · attempt 1/3 · scenario w10-scn-b-mxa1mqcz"
+    ]
+  },
+  "queueAComplete": {
+    "meta": "COMPLETE · 2/2 · local · supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+    "statusText": "Queue complete: 2/2 results saved.",
+    "itemRuns": [
+      "scenario-evaluation-1991d282-e4a6-4730-97ff-f83d2d2b08c6-a1",
+      "scenario-evaluation-596a2b94-dc50-459a-850e-0a46457c4b05-a1"
+    ],
+    "itemOutcomes": ["HANDLED", "HANDLED"],
+    "rationaleAndUncertaintyPresent": true
+  },
+  "queueAAttribution": "Policy version b8c3a7b34fb0… is ready. | Queue history saved without a device signature · signing-or-registration-unavailable",
+  "killPoint": {
+    "meta": "RUNNING · 1/2 · local · supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+    "item1Run": "scenario-evaluation-fa1da853-6be9-41d8-81f7-10fcfb1ce52c-a1"
+  },
+  "engineModelAfterRelaunch": "supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+  "queueBResumed": {
+    "meta": "COMPLETE · 2/2 · local · supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+    "item1RunBefore": "scenario-evaluation-fa1da853-6be9-41d8-81f7-10fcfb1ce52c-a1",
+    "item1RunAfter": "scenario-evaluation-fa1da853-6be9-41d8-81f7-10fcfb1ce52c-a1",
+    "item2Run": "scenario-evaluation-3351815d-85d7-45ed-b5aa-fb357244121f-a1"
+  },
+  "comparison": {
+    "metas": ["2 exact scenarios · 0 outcome changes · checksum fbc8575d100ed118…"],
+    "matrix": [[2, 0, 0], [0, 0, 0], [0, 0, 0]],
+    "rowCount": 2,
+    "checksumPrefix": "fbc8575d100ed118",
+    "status": "Compared 2 exact scenario revisions; 0 outcome labels changed."
+  },
+  "export": {
+    "committedArtifact": "docs/audits/runs/PACKAGED-UI-WAVE10-COMPARISON-2026-12-05.json",
+    "schemaVersion": 1,
+    "rowCount": 2,
+    "artifactSha256": "fbc8575d100ed11887effb6071a90ea71631e34193a490dc6132923a4cf627d8",
+    "recomputedSha256": "fbc8575d100ed11887effb6071a90ea71631e34193a490dc6132923a4cf627d8",
+    "baselinePolicyVersion": "b8c3a7b34fb038335f07d5e04ff36c62d4725608e2f78ae060eb0aab37babb9f",
+    "candidatePolicyVersion": "b8c3a7b34fb038335f07d5e04ff36c62d4725608e2f78ae060eb0aab37babb9f",
+    "status": "Verifiable scenario comparison saved through the OS-native save dialog; checksum independently recomputed from the exported payload with artifactSha256 removed, matching both the embedded value and the checksum prefix shown in the packaged UI."
+  },
+  "secondChecksumPrefix": "fbc8575d100ed118",
+  "notes": "Run 1 of this wave exposed two product defects in the local structured-output path, both fixed in 0.1.28 before the passing run. (1) The bundled engine wrapped otherwise-valid structured JSON in markdown code fences, so the strict decoder rejected every local heuristic check and scenario evaluation; fixed by sending an OpenAI-style response_format json_schema with the request, which llama-server compiles to a decode-time grammar — the model cannot emit fences or schema violations at all. (2) The model's citation offsets were unreliable arithmetic even when its quotes were verbatim-exact; fixed by treating model offsets as hints and recomputing spans from the verbatim quote text in code, while fabricated quotes still fail closed. Both fixes carry regression tests. Attribution semantics verified explicitly: on a local unshared project no registration surface is offered (deviceDirectoryOffered false), and every shared write honestly reports 'saved without a device signature · signing-or-registration-unavailable' rather than fabricating a signature; the signed path was separately proven in SIGNED-SCENARIO-RERUN-EVENTS-2026-08-11.json. The P-30 crash gate killed the app process tree while item 1 of queue B was mid-generation; the relaunched app showed the queue with item 1's completed run intact, auto-resumed, and completed item 2 — item 1's run id was identical before and after the crash (no rework, no loss). Harness cleanup finding (not a check): a GUI kill orphans the llama-server child, the relaunched app adopts the already-listening port but its toggle cannot stop a process it did not spawn, so the post-run engine-off timed out and the orphan was stopped by explicit PID afterwards; adopting orphaned engine processes for lifecycle control is a roadmap candidate. vramAfter reflects that still-running orphan engine, and vramBefore an engine already resident from the previous attempt."
+}

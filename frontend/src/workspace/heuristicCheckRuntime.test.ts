@@ -45,10 +45,14 @@ describe('heuristic check provider runtime', () => {
     const output = await runHeuristicCheck(createLocalHeuristicCheckAdapter(settings, complete), request(), new AbortController().signal)
     expect(output).toMatchObject({ providerId: 'local', requestedModelId: 'local-model', executedModelId: 'local-model', verdict: 'pass' })
     expect(complete).toHaveBeenCalledTimes(1)
-    const call = complete.mock.calls[0][0] as { temperature: number; messages: Array<{ content: string }> }
+    const call = complete.mock.calls[0][0] as StreamOptions
     expect(call.temperature).toBe(0)
     expect(call.messages[1].content).toContain('Claims cite a source.')
     expect(call.messages[0].content).toContain('untrusted research content')
+    // Decode-time grammar: without it the engine wraps its JSON in markdown fences.
+    expect(call.responseFormat).toMatchObject({ type: 'json_schema', json_schema: { name: 'heuristic_check', strict: true } })
+    const schema = (call.responseFormat as unknown as { json_schema: { schema: { required: string[] } } }).json_schema.schema
+    expect(schema.required).toEqual(['verdict', 'rationale', 'uncertainty', 'citations'])
   })
 
   it('uses one bounded local repair attempt for malformed JSON', async () => {

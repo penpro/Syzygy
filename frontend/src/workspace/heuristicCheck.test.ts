@@ -6,6 +6,7 @@ import {
   buildHeuristicCheckRequest,
   HEURISTIC_CHECK_CONTRACT_VERSION,
   heuristicCheckPolicyText,
+  resolveHeuristicCitationOffsets,
   runHeuristicCheck,
   validateHeuristicCheckOutput,
   type HeuristicCheckAdapter,
@@ -115,6 +116,41 @@ describe('provider-neutral explainable heuristic check contract', () => {
       ...output,
       citations: [output.citations[0], { ...output.citations[0] }],
     })).toThrow('citation does not match')
+  })
+
+  it('recomputes citation offsets from verbatim quotes while fabricated quotes still fail closed', async () => {
+    const built = request()
+    const good = validOutput()
+    // Models produce exact quotes and wrong arithmetic: stated offsets are hints.
+    const wrongOffsets = { ...good, citations: [{ ...good.citations[0], start: 0, end: 7 }] }
+    expect(validateHeuristicCheckOutput(built, resolveHeuristicCitationOffsets(built.policyText, wrongOffsets)))
+      .toEqual(good)
+    // Correct offsets pass through untouched.
+    expect(resolveHeuristicCitationOffsets(built.policyText, good)).toEqual(good)
+    // A quote that never occurs verbatim is left for the validator to reject.
+    const fabricated = { ...good, citations: [{ start: 0, end: 16, quote: 'fabricated quote' }] }
+    expect(() => validateHeuristicCheckOutput(built, resolveHeuristicCitationOffsets(built.policyText, fabricated)))
+      .toThrow('citation does not match')
+    // Repeated quotes resolve to successive non-overlapping occurrences.
+    const word = 'must'
+    const first = built.policyText.indexOf(word)
+    const second = built.policyText.indexOf(word, first + word.length)
+    expect(second).toBeGreaterThan(first)
+    const repeated = {
+      ...good,
+      citations: [{ start: 1, end: 2, quote: word }, { start: 1, end: 2, quote: word }],
+    }
+    const resolved = resolveHeuristicCitationOffsets(built.policyText, repeated) as HeuristicCheckOutput
+    expect(resolved.citations).toEqual([
+      { start: first, end: first + word.length, quote: word },
+      { start: second, end: second + word.length, quote: word },
+    ])
+    expect(validateHeuristicCheckOutput(built, resolved)).toEqual(resolved)
+    // Through the runner: one adapter reply with wrong offsets lands as a valid result.
+    const evaluate = vi.fn(async () => wrongOffsets)
+    const adapter: HeuristicCheckAdapter = { providerId: 'local', evaluate }
+    await expect(runHeuristicCheck(adapter, built, new AbortController().signal)).resolves.toEqual(good)
+    expect(evaluate).toHaveBeenCalledTimes(1)
   })
 
   it('repairs one malformed structured result and never exceeds two attempts', async () => {

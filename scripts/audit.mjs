@@ -976,6 +976,7 @@ const heuristicDefinitionSource = text('frontend/src/workspace/heuristicsModel.t
 const heuristicWorkspaceSource = text('frontend/src/workspace/HeuristicWorkspace.tsx')
 const heuristicWorkspaceTestSource = text('frontend/src/workspace/HeuristicWorkspace.ui.test.tsx')
 const heuristicExampleInspectionTestSource = text('frontend/src/workspace/heuristicExampleInspection.test.ts')
+const ollamaApiSource = text('frontend/src/api/ollama.ts')
 const heuristicCheckSource = text('frontend/src/workspace/heuristicCheck.ts')
 const heuristicCheckTestSource = text('frontend/src/workspace/heuristicCheck.test.ts')
 const heuristicCheckRuntimeSource = text('frontend/src/workspace/heuristicCheckRuntime.ts')
@@ -1300,9 +1301,14 @@ record(
     heuristicCheckerSource.includes('inspectHeuristicCheckResults') &&
     heuristicCheckerTestSource.includes('renders verdict, rationale, uncertainty, verified spans, and route provenance') &&
     researchInspectionTestSource.includes('Secret check rationale is omitted') &&
-    editorLedgerSource.includes('"id": "P-26", "phase": 7, "status": "implemented_unverified"') &&
-    existsSync(join(root, 'docs/audits/runs/HEURISTIC-CHECKER-2026-07-19.json')),
-  'exact bounded snapshots, strict route/result schema, one repair, injection-shaped output denial, immutable peer convergence, stale-source zero-write guards, explainable UI, content-free MCP counts, and truthful P-26 status are present',
+    ollamaApiSource.includes('body.response_format = opts.responseFormat') &&
+    heuristicCheckRuntimeSource.includes("name: 'heuristic_check'") &&
+    heuristicCheckSource.includes('export function resolveHeuristicCitationOffsets') &&
+    heuristicCheckTestSource.includes('recomputes citation offsets from verbatim quotes while fabricated quotes still fail closed') &&
+    editorLedgerSource.includes('"id": "P-26", "phase": 7, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/HEURISTIC-CHECKER-2026-07-19.json')) &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE10-2026-12-05.json')),
+  'exact bounded snapshots, strict route/result schema, one repair, injection-shaped output denial, immutable peer convergence, stale-source zero-write guards, explainable UI, content-free MCP counts, decode-time structured-output grammar, verbatim-quote offset recovery, and packaged-run-verified P-26 status are present',
 )
 
 record(
@@ -1328,9 +1334,11 @@ record(
     scenarioRerunPanelSource.includes('Send once per item') &&
     scenarioRerunPanelTestSource.includes('local-off behavior, and per-item remote disclosure') &&
     researchInspectionTestSource.includes('Secret scenario evaluation response is omitted') &&
-    editorLedgerSource.includes('"id": "P-30", "phase": 8, "status": "implemented_unverified"') &&
-    existsSync(join(root, 'docs/audits/runs/SCENARIO-RERUN-QUEUE-2026-07-19.json')),
-  'exact immutable inputs, strict route/result contract, untrusted-source adapters, bounded persistent event queue, begin-before-send, atomic completion, sequential heartbeat/deadline runner, crash resume, product controls, body-free MCP inspection, and truthful P-30 status are present',
+    scenarioEvaluationRuntimeSource.includes("name: 'scenario_evaluation'") &&
+    editorLedgerSource.includes('"id": "P-30", "phase": 8, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/SCENARIO-RERUN-QUEUE-2026-07-19.json')) &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE10-2026-12-05.json')),
+  'exact immutable inputs, strict route/result contract, untrusted-source adapters, bounded persistent event queue, begin-before-send, atomic completion, sequential heartbeat/deadline runner, crash resume, product controls, body-free MCP inspection, and packaged-run-verified P-30 status are present',
 )
 
 record(
@@ -1382,9 +1390,11 @@ record(
     scenarioComparisonSchemaSource.includes('https://json-schema.org/draft/2020-12/schema') &&
     scenarioComparisonSchemaSource.includes('"additionalProperties": false') &&
     researchInspectionTestSource.includes('comparablePairCount: 0') &&
-    editorLedgerSource.includes('"id": "P-31", "phase": 8, "status": "implemented_unverified"') &&
-    existsSync(join(root, 'docs/audits/runs/SCENARIO-COMPARISON-2026-07-19.json')),
-  'two completed exact-compatible jobs, neutral derived matrix, verified policy/result joins, strict open schema, bounded checksummed export, explicit content disclosure, body-free MCP count, and truthful P-31 status are present',
+    editorLedgerSource.includes('"id": "P-31", "phase": 8, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/SCENARIO-COMPARISON-2026-07-19.json')) &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE10-2026-12-05.json')) &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE10-COMPARISON-2026-12-05.json')),
+  'two completed exact-compatible jobs, neutral derived matrix, verified policy/result joins, strict open schema, bounded checksummed export, explicit content disclosure, body-free MCP count, and packaged-run-verified P-31 status with a committed checksummed artifact are present',
 )
 
 record(

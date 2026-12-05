@@ -21,9 +21,19 @@ export interface StreamOptions {
   maxTokens: number
   reasoningEffort?: string // 'low' | 'medium' | 'high' — bounds the reasoning trace
   sampler?: SamplerParams
+  /**
+   * OpenAI-style response_format forwarded verbatim. llama.cpp compiles a
+   * json_schema into a GBNF grammar, so structured tasks get decode-time
+   * enforcement instead of hoping the model skips the ```json fences.
+   */
+  responseFormat?: ResponseFormat
   signal?: AbortSignal
   handlers?: StreamHandlers
 }
+
+export type ResponseFormat =
+  | { type: 'json_object' }
+  | { type: 'json_schema'; json_schema: { name: string; strict: boolean; schema: Record<string, unknown> } }
 
 /** Extra llama.cpp sampler knobs, snake_cased into the request body when present. */
 export interface SamplerParams {
@@ -179,6 +189,7 @@ export async function streamChat(opts: StreamOptions): Promise<{ content: string
   }
   if (opts.maxTokens && opts.maxTokens > 0) body.max_tokens = opts.maxTokens
   if (opts.reasoningEffort) body.reasoning_effort = opts.reasoningEffort
+  if (opts.responseFormat) body.response_format = opts.responseFormat
   Object.assign(body, samplerBody(opts.sampler))
 
   const resp = await fetch(`${opts.baseUrl}/chat/completions`, {

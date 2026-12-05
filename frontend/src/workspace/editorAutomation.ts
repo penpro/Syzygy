@@ -9,6 +9,7 @@ import {
 } from './editorAutomationRegistry'
 import { $createPolicyBlockNode, $isPolicyBlockNode } from './nodes/PolicyBlockNode'
 import { $createScenarioReferenceNode, ScenarioReferenceNode } from './nodes/ScenarioReferenceNode'
+import { $createSourceReferenceNode } from './nodes/SourceReferenceNode'
 import { $createScenarioSpotlightNode, $isScenarioSpotlightNode } from './nodes/ScenarioSpotlightNode'
 import { $createSuggestionNode, $isSuggestionNode } from './nodes/SuggestionNode'
 
@@ -277,12 +278,12 @@ function createNode(block: AutomationDocumentBlock): LexicalNode {
 }
 
 function appendInlineContent(node: ElementNode, text: string): void {
-  const pattern = /\[scenario:([A-Za-z0-9][A-Za-z0-9._:@-]{0,199})\]/g
+  const pattern = /\[(scenario|source):([A-Za-z0-9][A-Za-z0-9._:@-]{0,199})\]/g
   let offset = 0
   for (const match of text.matchAll(pattern)) {
     const index = match.index ?? offset
     if (index > offset) node.append($createTextNode(text.slice(offset, index)))
-    node.append($createScenarioReferenceNode(match[1]))
+    node.append(match[1] === 'scenario' ? $createScenarioReferenceNode(match[2]) : $createSourceReferenceNode(match[2]))
     offset = index + match[0].length
   }
   if (offset < text.length || node.getChildrenSize() === 0) node.append($createTextNode(text.slice(offset)))

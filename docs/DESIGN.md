@@ -147,6 +147,13 @@ organization. Switching projects invalidates any late attribution result so one 
 cannot appear in another project.
 The UI identifies local, Drive-shared, and self-hosted relay projects precisely. Scenario response generation, versioned scenario-rerun evaluation, and exact baseline comparison/export are available. Live presence is claimed only while the WebSocket provider reports a real live transport; Drive remains polling-only.
 
+Sources are first-class shared references. The **Sources** panel records bounded typed citations
+(title, kind, locator, note); its copy must state that Syzygy stores only what the researcher types
+and never fetches a locator. Citing from the toolbar inserts a stable-ID chip that projects the
+live source title and shows explicit missing and archived states. Archiving is reversible, keeps
+the full event history, and removes the source from the cite control without disturbing existing
+chips; copy never describes archiving as deletion.
+
 Portable project movement is available from both the empty workspace and an open project. **Export
 offline copy** stays disabled until the live collaboration document is ready; **Import offline
 copy** remains available with no project open. Archives use the visible `.syzygy-project.json` suffix, report

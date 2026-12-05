@@ -36,6 +36,7 @@ import {
 } from './editorStructure'
 import { $createPolicyBlockNode, PolicyBlockNode } from './nodes/PolicyBlockNode'
 import { $createScenarioReferenceNode, ScenarioReferenceNode } from './nodes/ScenarioReferenceNode'
+import { $createSourceReferenceNode, SourceReferenceNode } from './nodes/SourceReferenceNode'
 import { $createScenarioSpotlightNode, ScenarioSpotlightNode } from './nodes/ScenarioSpotlightNode'
 import { $createSuggestionNode, SuggestionNode } from './nodes/SuggestionNode'
 import { ResearchTableOfContents } from './ResearchTableOfContents'
@@ -46,6 +47,7 @@ import {
   usePolicyContentBridgeState,
 } from './PolicyContentBridgeProvider'
 import { ScenarioReferenceProvider, useScenarioReferenceState } from './ScenarioReferenceContext'
+import { SourceReferenceProvider, useSourceReferenceState } from './SourceReferenceContext'
 import { SuggestionProvider, useSuggestionState } from './SuggestionContext'
 import { suggestionSourceRevision } from './suggestionApplication'
 
@@ -77,11 +79,13 @@ function Toolbar({ sharedMode }: { sharedMode: 'drive' | 'websocket' | null }) {
     ? { healthy: policyContentState.healthy, legacyPolicyCount: policyContentState.legacyPolicyIds.length }
     : undefined)
   const { ready: scenariosReady, scenarios } = useScenarioReferenceState()
+  const { ready: sourcesReady, sources } = useSourceReferenceState()
   const { projectId, ready: suggestionsReady, healthy: suggestionsHealthy, createHumanSuggestion } = useSuggestionState()
   const [canUndo, setCanUndo] = useState(false)
   const [canRedo, setCanRedo] = useState(false)
   const [moveAvailability, setMoveAvailability] = useState({ up: false, down: false })
   const [scenarioId, setScenarioId] = useState('')
+  const [sourceId, setSourceId] = useState('')
   const [suggestionText, setSuggestionText] = useState('')
   const [suggestionError, setSuggestionError] = useState<string | null>(null)
 
@@ -89,6 +93,12 @@ function Toolbar({ sharedMode }: { sharedMode: 'drive' | 'websocket' | null }) {
     if (scenarios.some((scenario) => scenario.id === scenarioId)) return
     setScenarioId(scenarios[0]?.id ?? '')
   }, [scenarioId, scenarios])
+
+  const citableSources = useMemo(() => sources.filter((source) => !source.archived), [sources])
+  useEffect(() => {
+    if (citableSources.some((source) => source.id === sourceId)) return
+    setSourceId(citableSources[0]?.id ?? '')
+  }, [sourceId, citableSources])
 
   useEffect(() => {
     const removeUndo = editor.registerCommand(CAN_UNDO_COMMAND, (value) => (setCanUndo(value), false), COMMAND_PRIORITY_LOW)
@@ -176,6 +186,34 @@ function Toolbar({ sharedMode }: { sharedMode: 'drive' | 'websocket' | null }) {
           }}
         >
           Spotlight scenario
+        </button>
+      </span>
+      <span className="source-reference-control">
+        <select
+          aria-label="Source to cite"
+          value={sourceId}
+          disabled={!sourcesReady || citableSources.length === 0}
+          onChange={(event) => setSourceId(event.target.value)}
+        >
+          {citableSources.length === 0 ? (
+            <option value="">{sourcesReady ? 'Add a source first' : 'Loading sources…'}</option>
+          ) : citableSources.map((source) => (
+            <option key={source.id} value={source.id}>{source.title}</option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={!sourceId}
+          onClick={() => {
+            editor.update(() => {
+              const reference = $createSourceReferenceNode(sourceId)
+              const selection = $getSelection()
+              if ($isRangeSelection(selection)) selection.insertNodes([reference, $createTextNode(' ')])
+              else $getRoot().append($createParagraphNode().append(reference))
+            })
+          }}
+        >
+          Cite source
         </button>
       </span>
       <span className="suggestion-compose-control">
@@ -293,7 +331,7 @@ export function ResearchEditor({ project }: { project: ResearchProjectManifest }
   const initialConfig = useMemo(
     () => ({
       namespace: `syzygy-project-${project.documentId}`,
-      nodes: [HeadingNode, QuoteNode, PolicyBlockNode, ScenarioReferenceNode, ScenarioSpotlightNode, SuggestionNode],
+      nodes: [HeadingNode, QuoteNode, PolicyBlockNode, ScenarioReferenceNode, ScenarioSpotlightNode, SuggestionNode, SourceReferenceNode],
       editorState: null,
       theme: editorTheme,
       onError(error: Error) {
@@ -308,6 +346,7 @@ export function ResearchEditor({ project }: { project: ResearchProjectManifest }
       <LexicalComposer initialConfig={initialConfig}>
         <PolicyContentBridgeProvider project={project}>
         <ScenarioReferenceProvider projectId={project.id}>
+          <SourceReferenceProvider projectId={project.id}>
           <SuggestionProvider projectId={project.id}>
           <AutomationEditorRegistration projectId={project.id} />
           <Toolbar sharedMode={project.transport.kind === 'local' ? null : project.transport.kind} />
@@ -336,6 +375,7 @@ export function ResearchEditor({ project }: { project: ResearchProjectManifest }
           <ConnectedPolicyContentBridgeNotice />
           </div>
           </SuggestionProvider>
+          </SourceReferenceProvider>
         </ScenarioReferenceProvider>
         </PolicyContentBridgeProvider>
       </LexicalComposer>

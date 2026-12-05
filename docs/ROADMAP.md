@@ -827,6 +827,25 @@ protocol are in [`END-GOAL-PLAN.md`](END-GOAL-PLAN.md). This file remains the sh
   webview traffic — no API key existed anywhere in the profile. Run finding: a virgin profile has
   no Ask thread, so the Ask surface shows a "+ New ask" empty state before any composer exists.
 
+## 2026-12-05 — the sources surface opens the editor lane
+
+With the ledger complete and v0.1.28 shipped, work moved to the roadmap's editor lane. The target
+architecture's `sources` surface now exists. `researchSourceModel.ts` is a new shared research
+domain: immutable create/edit/archive/restore events in peer-namespaced settings buckets with
+exact-parent revision guards, deterministic concurrent projection, replay idempotency, and
+fail-closed collision/hostile-record inspection — reusing the reserved settings collection, so no
+save-shape migration. `SourcesPanel.tsx` is the product registry (bounded add/edit/archive/restore
+with exact-current-event guards, 50-item paging, integrity gating, and explicit copy that Syzygy
+stores only the typed citation and never fetches a locator). `nodes/SourceReferenceNode.tsx` is the
+fourth original inline research node: a stable-ID citation chip whose semantic/automation form is
+`[source:<stable-id>]`, projected live (title, missing, and archived states) from the same project
+Y.Doc, and round-tripped by the automation inline parser beside `[scenario:…]`. Research-state
+inspection adds body-free source counts/metadata (locators and notes stay out). Verified in the dev
+app end-to-end: add → cite → archive (chip flips archived, toolbar select empties) → restore → edit
+(live title propagation to chip and toolbar) → reload (registry and chip persist through IndexedDB
+reopen). Open follow-ups: per-source citation counts in the panel, a research-event attestation
+resolver for source events, and packaged two-install interaction.
+
 ## Current completion snapshot
 
 The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are

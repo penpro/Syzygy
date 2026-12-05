@@ -99,6 +99,10 @@
 | `frontend/src/workspace/policyContentBridge.ts` | Penumbra original | Local-edit canonicalization plus skip-writeback remote projection across root placement changes |
 | `frontend/src/workspace/PolicyContentBridgeProvider.tsx` | Penumbra original | Provider-lifecycle wiring, legacy/invalid disclosure, and Drive reorder-readiness context |
 | `frontend/src/workspace/nodes/ScenarioReferenceNode.tsx` | Penumbra original | Inline stable-ID scenario link with strict JSON/Yjs round-trip and live-title decorator |
+| `frontend/src/workspace/researchSourceModel.ts` | Penumbra original | Namespaced immutable research-source create/edit/archive/restore events, exact-parent revision guards, deterministic concurrent projection, and collision/hostile-record inspection |
+| `frontend/src/workspace/SourceReferenceContext.tsx` | Penumbra original | Live project source projection for citation chips with explicit missing/archived labeling |
+| `frontend/src/workspace/nodes/SourceReferenceNode.tsx` | Penumbra original | Inline stable-ID source citation with strict JSON/Yjs round-trip and live title/archived decorator |
+| `frontend/src/workspace/SourcesPanel.tsx` | Penumbra original | Shared source registry panel: bounded add/edit/archive/restore with exact-current-event guards, integrity gating, paging, and no locator fetch |
 | `frontend/src/workspace/nodes/ScenarioSpotlightNode.tsx` | Penumbra original | Block-level stable-ID scenario projection with live content, shared embed/collapse, and exact semantic/version round-trip |
 | `frontend/src/workspace/scenarioResponseModel.ts` | Penumbra original | Versioned peer-namespaced response revisions with human/model provenance, exact-parent edits, and collision-safe projection |
 | `frontend/src/workspace/ScenarioResponseWorkspace.tsx` | Penumbra original | Manual no-AI response authoring, exact-parent editing, stale-draft recovery, integrity gating, and bounded lineage/product paging |

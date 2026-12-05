@@ -470,6 +470,18 @@ plus `scenarioId`, and immutable checkpoints restore the live projection rather 
 of scenario content. Missing targets remain visible. Packaged two-install pointer interaction is not
 yet claimed.
 
+`researchSourceModel.ts` owns the shared research-source registry in versioned peer-namespaced
+settings buckets: immutable create/edit/archive/restore events with exact-parent revision guards,
+deterministic concurrent projection, replay idempotency, and fail-closed collision/hostile-record
+inspection. Research-state inspection reports source counts and bounded metadata but omits locator
+and note bodies. `SourcesPanel.tsx` is the product surface — bounded add/edit/archive/restore with
+exact-current-event guards, 50-item paging, and integrity gating that disables writes; it stores
+only the typed citation and never fetches a locator. `nodes/SourceReferenceNode.tsx` is the inline
+citation chip: it persists only the stable source ID, projects title/missing/archived state live
+through `SourceReferenceContext.tsx`, and its semantic/automation form `[source:<stable-id>]`
+round-trips through the inline parser beside scenario references. Source events have no attestation
+resolver yet, and packaged two-install interaction is not claimed.
+
 `scenarioResponseModel.ts` stores response revisions in its own versioned, peer-namespaced section
 of the shared discussions map, so existing Drive archives and Yjs transport carry them without a
 new top-level save shape. Every revision retains response/scenario identity, exact parent, content,

@@ -7,6 +7,7 @@ import { AdversarialReviewWorkspace } from './AdversarialReviewWorkspace'
 import { PolicyVersionRail } from './PolicyVersionRail'
 import { ProjectArchiveControls } from './ProjectArchiveControls'
 import { ScenarioWorkspace } from './ScenarioWorkspace'
+import { SourcesPanel } from './SourcesPanel'
 import type { ResearchProjectManifest } from './schema'
 import { SharedProjectTitleControl } from './SharedProjectTitleControl'
 import { SelfHostedProjectControls } from './SelfHostedProjectControls'
@@ -124,6 +125,7 @@ export function WorkspaceView() {
         </div>
 
         <aside className="workspace-evaluate" aria-label="Scenario workspace">
+          <SourcesPanel project={project} />
           <ScenarioWorkspace project={project} />
           <RemoteResearchReview project={project} />
           <AdversarialReviewWorkspace project={project} />

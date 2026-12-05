@@ -13,6 +13,7 @@ import { countComparableScenarioRerunPairs } from './scenarioComparison'
 import { inspectScenarioAnnotations, listScenarioAnnotationSummaries } from './scenarioAnnotationModel'
 import { inspectScenarioVotes, listScenarioVoteSummaries } from './scenarioVoteModel'
 import { inspectScenarioLabels, listScenarioIdsForLabel, listScenarioLabels } from './scenarioLabelModel'
+import { inspectResearchSources, listResearchSources } from './researchSourceModel'
 import { inspectSuggestions, listSuggestions } from './suggestionModel'
 import { inspectRegisteredProjectPresence } from './presenceRegistry'
 import { inspectProjectDeviceDirectory } from './projectDeviceDirectory'
@@ -64,6 +65,8 @@ export async function inspectResearchState(doc: Y.Doc, expectedProjectId: string
   const voteInspection = inspectScenarioVotes(discussions, scenarioMap)
   const scenarioLabels = listScenarioLabels(settings)
   const labelInspection = inspectScenarioLabels(settings, scenarioMap)
+  const researchSources = listResearchSources(settings)
+  const sourceInspection = inspectResearchSources(settings)
   const suggestions = listSuggestions(discussions)
   const suggestionInspection = inspectSuggestions(discussions)
   const presence = inspectRegisteredProjectPresence(expectedProjectId)
@@ -102,6 +105,7 @@ export async function inspectResearchState(doc: Y.Doc, expectedProjectId: string
   issues.push(...annotationInspection.issues)
   issues.push(...voteInspection.issues)
   issues.push(...labelInspection.issues)
+  issues.push(...sourceInspection.issues)
   issues.push(...suggestionInspection.issues)
   issues.push(...adversarialReviewInspection.issues)
   issues.push(...providerReviewInspection.issues)
@@ -310,6 +314,24 @@ export async function inspectResearchState(doc: Y.Doc, expectedProjectId: string
         lastActionAt: label.lastActionAt,
         eventCount: label.events.length,
         scenarioIds: listScenarioIdsForLabel(settings, label.id).slice(0, MAX_RETURNED_ITEMS),
+      })),
+    },
+    researchSources: {
+      sourceCount: sourceInspection.sourceCount,
+      archivedCount: sourceInspection.archivedCount,
+      invalidRecords: sourceInspection.invalidRecords,
+      truncated: researchSources.length > MAX_RETURNED_ITEMS,
+      items: researchSources.slice(0, MAX_RETURNED_ITEMS).map((source) => ({
+        id: source.id,
+        title: source.title,
+        kind: source.kind,
+        archived: source.archived,
+        currentEventId: source.currentEventId,
+        createdBy: source.createdBy,
+        createdAt: source.createdAt,
+        lastActionBy: source.lastActionBy,
+        lastActionAt: source.lastActionAt,
+        eventCount: source.events.length,
       })),
     },
     suggestions: {

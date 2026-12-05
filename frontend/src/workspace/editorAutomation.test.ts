@@ -3,6 +3,7 @@ import { createEditor, $createParagraphNode, $createTextNode, $getRoot } from 'l
 import { HeadingNode, QuoteNode } from '@lexical/rich-text'
 import { PolicyBlockNode } from './nodes/PolicyBlockNode'
 import { ScenarioReferenceNode } from './nodes/ScenarioReferenceNode'
+import { SourceReferenceNode } from './nodes/SourceReferenceNode'
 import { ScenarioSpotlightNode } from './nodes/ScenarioSpotlightNode'
 import { SuggestionNode } from './nodes/SuggestionNode'
 import {
@@ -23,7 +24,7 @@ afterEach(() => {
 function registeredEditor(projectId = 'project-test') {
   const editor = createEditor({
     namespace: `automation-${projectId}`,
-    nodes: [HeadingNode, QuoteNode, PolicyBlockNode, ScenarioReferenceNode, ScenarioSpotlightNode, SuggestionNode],
+    nodes: [HeadingNode, QuoteNode, PolicyBlockNode, ScenarioReferenceNode, ScenarioSpotlightNode, SuggestionNode, SourceReferenceNode],
     onError(error) {
       throw error
     },
@@ -93,6 +94,20 @@ describe('live editor automation contract', () => {
     expect(replaced.scenarioIds).toEqual(['scenario-access'])
     expect(replaced.blocks).toEqual([
       { kind: 'paragraph', text: 'Evaluate [scenario:scenario-access] before approval.' },
+    ])
+  })
+
+  it('round-trips source citation markers as stable semantic nodes', () => {
+    registeredEditor()
+    const original = readAutomationEditor()
+    const replaced = replaceAutomationDocument(
+      original.revision,
+      'Grounded in [source:source-brief] and [scenario:scenario-access] evidence.',
+    )
+    expect(replaced.text).toBe('Grounded in [source:source-brief] and [scenario:scenario-access] evidence.')
+    expect(replaced.scenarioIds).toEqual(['scenario-access'])
+    expect(replaced.blocks).toEqual([
+      { kind: 'paragraph', text: 'Grounded in [source:source-brief] and [scenario:scenario-access] evidence.' },
     ])
   })
   it('round-trips scenario spotlights as exact stable semantic blocks', () => {

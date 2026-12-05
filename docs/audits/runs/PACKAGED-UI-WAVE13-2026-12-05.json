@@ -1,0 +1,55 @@
+{
+  "runDate": "2026-12-05T07:51:29.190Z",
+  "runId": "mxa461eu",
+  "mode": "packaged-ui-wave13-mirror-restraint",
+  "environment": "Signed 0.1.28 install on Windows, packaged UI driven over the WebView2 debugger (loopback only), launched behind the same logging CONNECT relay as wave 12 (plain byte piping after the CONNECT header, no TLS interception; download-direction bytes counted per connection) with the CDP Network domain as the independent webview witness. The mirror under test is the product's real document_dir()/Syzygy folder — on this machine the OneDrive-redirected known Documents folder — which already existed as a July 2026 fixpoint of five files created by an earlier explicit Sync. Instrumentation: every local mirror file's mtime was backdated to 2000-01-01 before the run, making every remote copy strictly newer, so ANY eager download at boot or during direct Drive access would have been visible as a changed file; no credential was handled and nothing on Drive was created, modified, or trashed. The product's own mtime pinning restored the exact original timestamps when the explicit Sync ran.",
+  "checks": {
+    "S-02 preflight: every mirror file is locally stale, so any eager download would be visible": true,
+    "S-02 launching with a linked Drive account changes nothing in the mirror": true,
+    "S-02 direct Drive access (catalog + workspace discovery) produces real googleapis egress": true,
+    "S-02 direct Drive access writes nothing to the mirror (probes stay remote-only)": true,
+    "S-02 explicit Sync re-downloads every stale mirror file (product-reported pull count)": true,
+    "S-02 the Sync restored the original fixpoint (names, sizes, and pinned mtimes match the pre-test mirror)": true,
+    "S-02 the Sync window downloads real content bytes from the google-drive boundary": true,
+    "S-02 the webview contacted only app-internal and loopback origins across the whole run": true,
+    "S-02 every observed egress host across all windows classifies into the committed manifest": true
+  },
+  "passed": true,
+  "catalogMessage": "Found 2 shared projects across 1 Drive folder at 11:51 PM.",
+  "workspacePickerOpened": true,
+  "syncFlash": "✅ Synced ⬇5 ⬆0",
+  "pulled": 5,
+  "pushed": 0,
+  "windows": {
+    "boot": { "newConnectCount": 0, "bytesByBoundary": {}, "mirrorFileCount": 5, "webviewOrigins": ["http://127.0.0.1:11435", "http://ipc.localhost"] },
+    "directAccess": {
+      "newConnectCount": 14,
+      "newConnectHosts": ["oauth2.googleapis.com → google-drive", "www.googleapis.com → google-drive"],
+      "bytesByBoundary": { "google-drive": 82093 },
+      "mirrorFileCount": 5,
+      "webviewOrigins": ["http://ipc.localhost", "http://tauri.localhost", "http://127.0.0.1:11435"]
+    },
+    "explicitSync": {
+      "newConnectCount": 4,
+      "newConnectHosts": ["oauth2.googleapis.com → google-drive", "www.googleapis.com → google-drive"],
+      "bytesByBoundary": { "google-drive": 34585 },
+      "mirrorFileCount": 5,
+      "webviewOrigins": ["http://ipc.localhost", "http://127.0.0.1:11435"]
+    }
+  },
+  "bytesComparison": { "boot": 0, "directAccess": 82093, "explicitSync": 34585 },
+  "mirrorFixpoint": {
+    "fileCount": 5,
+    "files": [
+      { "name": "Untitled spreadsheet.csv", "size": 418 },
+      { "name": "ask-b4934c6e-38d3-4aa7-8d4f-7f1d810d1188.md", "size": 59 },
+      { "name": "ask-test prompt for drive link.md", "size": 168 },
+      { "name": "ask_test_prompt_for_drive_link_001.md", "size": 11397 },
+      { "name": "test file for syzygy.txt", "size": 27 }
+    ]
+  },
+  "webviewOriginsAll": ["http://127.0.0.1:11435", "http://ipc.localhost", "http://tauri.localhost"],
+  "vramBefore": "21097 MiB, 24564 MiB",
+  "vramAfter": "6504 MiB, 24564 MiB",
+  "notes": "The S-02 claim under test is that the installed application performs no bulk mirror download before the user's explicit Sync. Three trace windows were captured with the stale-mirror tripwire armed. Boot with a linked, workspace-selected Drive account produced zero egress connections and left every stale file untouched. A direct-access window then exercised the two heaviest non-Sync Drive surfaces through the packaged UI — the shared-project catalog (which auto-runs when the Drive home opens and found the two wave-7/8 shared projects) and the workspace-discovery picker (googleDriveListWorkspaces through the product control) — producing 82,093 observed download-direction bytes across 14 connections to oauth2/www.googleapis.com, all classified into the manifest's google-drive boundary, while every one of the five stale mirror files kept its backdated mtime and size: metadata and catalog traffic flowed, file content did not land. Clicking the product's ☁ Sync control then re-downloaded exactly the five stale files (product flash '✅ Synced ⬇5 ⬆0', matching the on-disk outcome) and the product's mtime pinning restored each file's timestamp to its original July value (±2s), re-establishing the pre-test fixpoint byte-for-byte — so the run is also self-cleaning. Run findings: (1) the mirror path is Tauri document_dir()/Syzygy, which follows the Windows known-folder redirect into OneDrive — a harness watching %USERPROFILE%/Documents literally sees nothing (documented in DEVELOPMENT.md); (2) the shared-project catalog auto-runs on mounting the Drive home with no active project, so its Refresh button reads 'Checking…' at first paint. Scope: the relay witnesses the app's native (reqwest) egress by download-direction byte counts per connection, and host:port only (no TLS interception); the webview witness stayed loopback-only for the whole run. The wave-12 run (PACKAGED-UI-WAVE12-2026-12-05.json) separately proved the boot/local-work/local-AI windows against the full boundary manifest."
+}

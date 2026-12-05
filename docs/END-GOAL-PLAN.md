@@ -485,6 +485,14 @@ retry, and replacement-provider lifecycle; Rust proves the bounded plan. Real-Dr
 quota/latency, archive-retention, and packaged two-install evidence remain open, so the affected
 capabilities stay `implemented_unverified`.
 
+S-02 is verified: wave 13 (`docs/audits/runs/PACKAGED-UI-WAVE13-2026-12-05.json`) armed a
+stale-mirror tripwire in the signed 0.1.28 install — every local mirror file backdated so any
+eager download would surface as a changed file — then drove boot (zero egress, mirror untouched),
+the shared-project catalog and workspace discovery through the packaged UI (82 KB of observed
+googleapis traffic, every stale file unchanged), and the explicit ☁ Sync control (exactly the five
+stale files re-downloaded, `⬇5 ⬆0`, mtimes re-pinned to the original fixpoint). Metadata flows on
+direct access; file content lands only on explicit Sync.
+
 Shared-title retention independently requires the complete exact tip set, canonicalizes all valid
 events into one content-addressed snapshot before moving active events or superseded snapshots, and
 keeps a rename arriving after the snapshot as an active child whose parent remains resolvable. The

@@ -801,21 +801,34 @@ protocol are in [`END-GOAL-PLAN.md`](END-GOAL-PLAN.md). This file remains the sh
   The opt-in crash-report boundary stayed silent throughout as the negative control. Scope stated
   honestly in the evidence: the relay witnesses the app's native egress and CDP the webview;
   OS/WebView2-runtime background traffic is outside both, matching the manifest's packet-capture
-  limitation. Remaining unverified gates: S-02 (no bulk mirror before explicit Sync) and S-03
-  (clean install reaches local generation).
+  limitation. Wave 13 (2026-12-05, `PACKAGED-UI-WAVE13-2026-12-05.json`) closed S-02 with a
+  stale-mirror tripwire that needed no credential handling and no Drive mutation: the mirror
+  (Tauri `document_dir()/Syzygy` — the OneDrive-redirected known Documents folder on this
+  machine, a July fixpoint of five files) had every local mtime backdated to 2000-01-01, making
+  every remote copy strictly newer, so ANY eager download would surface as a changed file. Boot
+  produced zero egress and touched nothing; a direct-access window drove the two heaviest
+  non-Sync Drive surfaces in the packaged UI (the auto-running shared-project catalog, which
+  found both wave-7/8 shared projects, and the workspace-discovery picker) producing 82 KB of
+  observed download-direction googleapis traffic while every stale file kept its backdated
+  mtime — metadata flowed, content did not land; the product's ☁ Sync control then re-downloaded
+  exactly the five stale files (flash `✅ Synced ⬇5 ⬆0`, matching disk) and its mtime pinning
+  restored the original July timestamps, making the run self-cleaning. Run findings: the mirror
+  path follows the Windows known-folder redirect into OneDrive (a harness watching
+  `%USERPROFILE%\Documents` literally sees nothing), and the catalog auto-runs on opening the
+  Drive home, so its Refresh button reads "Checking…" at first paint. Remaining unverified gate:
+  S-03 (clean install reaches local generation).
 
 ## Current completion snapshot
 
-The machine-readable end-goal ledger currently contains **42 capabilities**: **2 are
-`implemented_unverified`, 0 are `planned`, and 40 are `verified`** — S-01 and S-07
+The machine-readable end-goal ledger currently contains **42 capabilities**: **1 is
+`implemented_unverified`, 0 are `planned`, and 41 are `verified`** — S-01 and S-07
 (2026-10-29), then the wave series through 2026-11-06 (see above), P-22, P-33, and S-04
 (2026-12-05), P-07, P-16, and P-17 (wave 9, 2026-12-05), P-26, P-30, and
-P-31 (wave 10, 2026-12-05), P-25 (wave 11, 2026-12-05), and most recently S-06 (wave 12,
-2026-12-05), every one physically verified in the installed application(s) through the LAN
-MCP control plane and CDP-driven packaged UI. MCP onboarding improves
-operability and automated testing but does not close a research-workflow capability by itself.
-The two still unverified are mirror-download restraint (S-02) and the clean-install
-first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
+P-31 (wave 10, 2026-12-05), P-25 (wave 11, 2026-12-05), S-06 (wave 12, 2026-12-05), and most
+recently S-02 (wave 13, 2026-12-05), every one physically verified in the installed
+application(s) through the LAN MCP control plane and CDP-driven packaged UI. MCP onboarding
+improves operability and automated testing but does not close a research-workflow capability
+by itself. The one still unverified is the clean-install first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
 `docs/audits/CAPABILITIES.json`.
 
 ## Next (in intended order)

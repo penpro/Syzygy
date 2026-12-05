@@ -1879,6 +1879,17 @@ record(
     mcpSource.includes('"join_shared_project" => live("project.joinDrive"'),
   'selected-folder MCP diagnostics, eight-request per-root project reads, a cancellation-safe 12-second whole-catalog deadline below the 15-second automation response budget, bounded cross-workspace Syzygy-root discovery, duplicate/orphan rejection, explicit exact-parent Join, no token/file-ID diagnostic disclosure, and hostile workspace fixtures are present',
 )
+const googleDriveButtonSource = text('frontend/src/components/GoogleDriveButton.tsx')
+record(
+  'the local mirror is created only by explicit Sync, and the packaged trace proves it',
+  googleDriveButtonSource.includes('The optional Sync button is still the only action that creates a mirror.') &&
+    googleDriveButtonSource.includes('It does not download the folder unless') &&
+    text('frontend/src/workspace/WorkspaceView.tsx').includes('A local mirror is created only when you choose Sync.') &&
+    text('docs/GOOGLE-DRIVE.md').includes('does not create a local mirror; only **Sync** does.') &&
+    editorLedgerSource.includes('"id": "S-02", "phase": 4, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE13-2026-12-05.json')),
+  'mirror-restraint product copy, the verified S-02 ledger status, and the wave-13 packaged stale-mirror trace evidence are present',
+)
 const driveCompactionCommand = driveProjectNativeSource.slice(
   driveProjectNativeSource.indexOf('pub async fn google_drive_project_compact'),
   driveProjectNativeSource.indexOf('pub async fn google_drive_project_pull'),

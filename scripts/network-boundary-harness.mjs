@@ -62,7 +62,7 @@ export function validateManifest(manifest, { root = ROOT, checkAnchors = true } 
   assertExactKeys(manifest, ROOT_KEYS, 'root')
   if (manifest.format !== 'syzygy-network-boundaries') fail('format must be syzygy-network-boundaries')
   if (manifest.schemaVersion !== 1) fail('schemaVersion must be 1')
-  if (manifest.status !== 'implemented-unverified') fail('status must be implemented-unverified')
+  if (!['implemented-unverified', 'verified'].includes(manifest.status)) fail('status must be implemented-unverified or verified')
   if (!Array.isArray(manifest.boundaries) || manifest.boundaries.length < 1 || manifest.boundaries.length > 64) fail('boundaries must contain 1..64 entries')
   if (!Array.isArray(manifest.literalOrigins) || manifest.literalOrigins.length < 1 || manifest.literalOrigins.length > 128) fail('literalOrigins must contain 1..128 entries')
   assertStringArray(manifest.limitations, 'limitations')

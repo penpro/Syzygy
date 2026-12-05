@@ -788,20 +788,33 @@ protocol are in [`END-GOAL-PLAN.md`](END-GOAL-PLAN.md). This file remains the sh
   The placeholder key was stored and removed through the product Settings; no real key and no
   engine were involved. The fragmented/malformed/overflow stream cases remain covered by the
   headless per-provider conformance suites because the packaged endpoints are deliberately not
-  configurable. Remaining unverified gates: the S-02/S-03/S-06 environment gates (network
-  observation, clean install).
+  configurable. Wave 12 (2026-12-05, `PACKAGED-UI-WAVE12-2026-12-05.json`) closed S-06 by
+  turning the same proxy into a logging CONNECT relay (plain byte piping, no TLS interception,
+  only host:port observed) and adding an independent webview witness through the CDP Network
+  domain: four trace windows on the signed 0.1.28 install showed boot, a full local research
+  workflow, and a REAL bundled-engine generation each producing zero remote connections (the
+  generation's only traffic was the loopback engine port, physically grounding the "Loopback on
+  this computer only" copy), while the manual disclosed update check produced exactly two hosts —
+  github.com and release-assets.githubusercontent.com, the latter an observed-drift finding now
+  listed explicitly in the manifest's updates boundary (it falls under the documented unpinned-CDN
+  limitation; the manifest moved to `verified` and the proof was regenerated in the same commit).
+  The opt-in crash-report boundary stayed silent throughout as the negative control. Scope stated
+  honestly in the evidence: the relay witnesses the app's native egress and CDP the webview;
+  OS/WebView2-runtime background traffic is outside both, matching the manifest's packet-capture
+  limitation. Remaining unverified gates: S-02 (no bulk mirror before explicit Sync) and S-03
+  (clean install reaches local generation).
 
 ## Current completion snapshot
 
-The machine-readable end-goal ledger currently contains **42 capabilities**: **3 are
-`implemented_unverified`, 0 are `planned`, and 39 are `verified`** — S-01 and S-07
+The machine-readable end-goal ledger currently contains **42 capabilities**: **2 are
+`implemented_unverified`, 0 are `planned`, and 40 are `verified`** — S-01 and S-07
 (2026-10-29), then the wave series through 2026-11-06 (see above), P-22, P-33, and S-04
 (2026-12-05), P-07, P-16, and P-17 (wave 9, 2026-12-05), P-26, P-30, and
-P-31 (wave 10, 2026-12-05), and most recently P-25 (wave 11, 2026-12-05), every one
-physically verified in the installed application(s) through the LAN MCP control plane and
-CDP-driven packaged UI. MCP onboarding improves
+P-31 (wave 10, 2026-12-05), P-25 (wave 11, 2026-12-05), and most recently S-06 (wave 12,
+2026-12-05), every one physically verified in the installed application(s) through the LAN
+MCP control plane and CDP-driven packaged UI. MCP onboarding improves
 operability and automated testing but does not close a research-workflow capability by itself.
-The three still unverified are network observation (S-02/S-06) and the clean-install
+The two still unverified are mirror-download restraint (S-02) and the clean-install
 first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
 `docs/audits/CAPABILITIES.json`.
 

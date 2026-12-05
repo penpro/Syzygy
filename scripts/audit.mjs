@@ -1442,7 +1442,9 @@ const updateCheckSource = text('frontend/src/components/UpdateCheck.tsx')
 record(
   'network-active features remain source-traced, copy-matched, fail-closed, and proof-sanitized',
   networkBoundaryManifestSource.includes('"format": "syzygy-network-boundaries"') &&
-    networkBoundaryManifestSource.includes('"status": "implemented-unverified"') &&
+    networkBoundaryManifestSource.includes('"status": "verified"') &&
+    networkBoundaryManifestSource.includes('"origin": "https://release-assets.githubusercontent.com"') &&
+    networkBoundaryHarnessSource.includes("['implemented-unverified', 'verified'].includes(manifest.status)") &&
     networkBoundaryManifestSource.includes('"id": "remote-providers"') &&
     networkBoundaryManifestSource.includes('"id": "private-lan"') &&
     networkBoundaryManifestSource.includes('operating-system packet capture') &&
@@ -1460,9 +1462,10 @@ record(
     updateCheckSource.includes('this network action is explicit') &&
     frontendPackage.scripts?.['test:network-boundaries'] === 'node --test ../scripts/network-boundary-harness.test.mjs && node ../scripts/network-boundary-harness.mjs' &&
     scenarioPackPlatformContractSource.includes('"networkBoundaryManifest": network_boundary_manifest') &&
-    editorLedgerSource.includes('"id": "S-06", "phase": 9, "status": "implemented_unverified"') &&
-    existsSync(join(root, 'docs/audits/runs/NETWORK-BOUNDARIES-2026-07-20.json')),
-  'strict feature/destination/payload/credential/copy anchors, complete production URL-origin classification, redaction canaries, Settings disclosure, truthful limitations, MCP discovery, and S-06 evidence are present',
+    editorLedgerSource.includes('"id": "S-06", "phase": 9, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/NETWORK-BOUNDARIES-2026-07-20.json')) &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE12-2026-12-05.json')),
+  'strict feature/destination/payload/credential/copy anchors, complete production URL-origin classification, redaction canaries, Settings disclosure, truthful limitations, MCP discovery, and S-06 packaged network-trace evidence (wave 12) are present',
 )
 
 const heuristicsModelSource = text('frontend/src/workspace/heuristicsModel.ts')

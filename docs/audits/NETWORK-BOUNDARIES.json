@@ -1,7 +1,7 @@
 {
   "format": "syzygy-network-boundaries",
   "schemaVersion": 1,
-  "status": "implemented-unverified",
+  "status": "verified",
   "boundaries": [
     {
       "id": "local-model",
@@ -123,7 +123,8 @@
       "defaultState": "manual check and install",
       "activation": "a user chooses Check for updates and then chooses to install an available signed release",
       "destinations": [
-        { "kind": "internet", "origin": "https://github.com", "routePrefixes": ["/penpro/Syzygy/releases/"] }
+        { "kind": "internet", "origin": "https://github.com", "routePrefixes": ["/penpro/Syzygy/releases/"] },
+        { "kind": "internet", "origin": "https://release-assets.githubusercontent.com", "routePrefixes": [] }
       ],
       "payloads": ["release metadata request", "signed update package returned to the app"],
       "credentials": "none",

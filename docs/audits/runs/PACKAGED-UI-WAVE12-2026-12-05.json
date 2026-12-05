@@ -1,0 +1,38 @@
+{
+  "runDate": "2026-12-05T07:30:33.219Z",
+  "runId": "mxa3f4ar",
+  "mode": "packaged-ui-wave12-network-trace",
+  "environment": "Signed 0.1.28 install on Windows, packaged UI driven over the WebView2 debugger (loopback only). The installed exe was launched with HTTPS_PROXY pointing at a logging CONNECT relay on 127.0.0.1 (plain byte piping after the CONNECT header — no TLS interception; only host:port is observed), so every native-side egress is witnessed. The webview side is witnessed independently through the CDP Network domain for the whole run. Fixture work ran through the live LAN MCP tools and the product UI; the local generation used the bundled engine through the product's own scenario generator; the update check used the product's manual, disclosed Settings flow and did not install anything.",
+  "checks": {
+    "S-06 boot egress classifies entirely into documented boundaries": true,
+    "S-06 the opt-in crash-report boundary stays silent (no sentry host observed at boot)": true,
+    "S-06 local research work (project, draft, scenario, turn) produces zero remote connections": true,
+    "S-06 a real local-model generation produces zero remote connections at the egress relay": true,
+    "S-06 the local-model generation stays on loopback in the webview network witness": true,
+    "S-06 the manual update check reaches only the documented updates boundary": true,
+    "S-06 the webview contacted only app-internal and loopback origins across the whole run": true,
+    "S-06 every observed egress host across all windows classifies into the committed manifest": true
+  },
+  "passed": true,
+  "engineModel": "supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+  "vramBefore": "21176 MiB, 24564 MiB",
+  "vramEngine": "21167 MiB, 24564 MiB",
+  "vramAfter": "6710 MiB, 24564 MiB",
+  "engineAlreadyEnabled": true,
+  "generation": "Variant added to the shared scenario with provider, model, and run provenance.",
+  "updateOutcome": "latest",
+  "windows": {
+    "boot": { "connects": [], "webviewOrigins": ["http://127.0.0.1:11435", "http://ipc.localhost"] },
+    "localWork": { "connects": [], "webviewOrigins": ["http://ipc.localhost", "http://127.0.0.1:11435"] },
+    "localAI": { "connects": [], "webviewOrigins": ["http://127.0.0.1:11435", "http://ipc.localhost"] },
+    "updateCheck": {
+      "connects": [
+        { "host": "github.com", "boundaryId": "updates", "note": "internet" },
+        { "host": "release-assets.githubusercontent.com", "boundaryId": "updates", "note": "unpinned-cdn-redirect (manifest limitation: CDN addresses are not pinned)" }
+      ],
+      "webviewOrigins": ["http://ipc.localhost"]
+    }
+  },
+  "webviewOriginsAll": ["http://127.0.0.1:11435", "http://ipc.localhost"],
+  "notes": "The S-06 claim under test is that the installed application's observed network trace matches the committed boundary manifest (docs/audits/NETWORK-BOUNDARIES.json) and the feature actually active. Four trace windows were captured with two independent witnesses (native egress through the logging CONNECT relay; webview traffic through CDP Network events). Boot, a full local research workflow (project creation, draft replacement, immutable scenario and turn creation through MCP plus UI selection), and a REAL bundled-engine generation each produced zero remote connections — the generation's only traffic was the loopback engine port in the webview witness, which physically grounds the 'Loopback on this computer only' product copy. The manual update check — after the product's own in-DOM disclosure naming github.com — produced exactly two egress hosts: github.com and release-assets.githubusercontent.com, the GitHub release-asset host that serves the latest.json redirect. The second host was an observed-drift finding: it falls under the manifest's documented 'CDN addresses are not pinned' limitation, and the manifest's updates boundary now lists it explicitly (proof regenerated in the same commit; manifest status moved to 'verified' with the validator widened to accept both lifecycle states). The crash-report boundary (opt-in, off) stayed silent throughout, serving as the negative-control canary. Scope honestly stated: the relay witnesses the app's native (reqwest) egress because it honors HTTPS_PROXY, and CDP witnesses the webview; operating-system and WebView2-runtime background traffic is outside both witnesses, matching the manifest's packet-capture limitation. Remote-provider egress behavior under this relay was separately proven by wave 11 (PACKAGED-UI-WAVE11-2026-12-05.json): the only provider host ever contacted was the documented endpoint, and only after Send once."
+}

@@ -20,7 +20,11 @@
 
 > *Syzygy (n.) — an alignment of celestial bodies. Sister app to [Aphelion](https://github.com/penpro/Aphelion), Penumbra's local-AI studio: Aphelion is your AI at the farthest point from the cloud; Syzygy is where people and documents come into alignment.*
 
-**Where this is heading:** a free, local-first collaborative research workspace with an independently built Penumbra editor, local AI, and pluggable sync (Drive / self-hosted / P2P). No Tiptap or PolicyPad code, templates, prompts, schemas, fixtures, or assets are used.
+**Where this is heading:** a free, local-first collaborative research workspace with an independently built Penumbra editor, local AI, and pluggable sync (Drive / self-hosted / P2P).
+
+## Provenance
+
+Syzygy is an independent, from-scratch reimplementation inspired by **[PolicyPad](https://github.com/kjfeng/policypad)** — *PolicyPad: Collaborative Prototyping of LLM Policies* (CHI 2026, [doi:10.1145/3772318.3791689](https://doi.org/10.1145/3772318.3791689)) by [K. J. Kevin Feng](https://github.com/kjfeng) with Tzu-Sheng Kuo, Quan Ze (Jim) Chen, Inyoung Cheong, Kenneth Holstein, and Amy X. Zhang, from the research of Feng's University of Washington advisors [David W. McDonald](https://www.hcde.washington.edu/mcdonald) (HCDE) and [Amy X. Zhang](https://homes.cs.washington.edu/~axz/) (Allen School, Social Futures Lab). Their work defined the shape of collaborative policy prototyping; Syzygy rebuilds that idea for local-first, paywall-free use and extends it toward adversarial research environments. No Tiptap or PolicyPad code, templates, prompts, schemas, fixtures, or assets are used — the implementation is Penumbra-original throughout (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 ## Documentation
 

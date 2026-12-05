@@ -414,6 +414,15 @@ Post-baseline progress: exact editor dependencies are pinned and their package-l
 source, version, and registry-integrity evidence is recorded in `EDITOR-PROVENANCE.md`. The full
 generated SBOM/license inventory and independent reproduction remain open.
 
+S-03 is verified: wave 14 (`docs/audits/runs/PACKAGED-UI-WAVE14-2026-12-05.json`) made the signed
+0.1.28 install's profile virgin (both `com.penumbra.syzygy` app-data folders moved aside and
+restored afterward) and walked the real first run — the app booted into the SetupWizard with zero
+egress until the user's explicit download choice, the wizard downloaded Gemma 3 4B (2.49 GB, only
+huggingface.co plus its us.aws.cdn.hf.co CDN host, both now in the manifest's model-downloads
+boundary), the engine started from the fresh download, and a real Ask generation returned a
+1,268-character answer with zero remote connections and loopback-only webview traffic. No API key
+existed anywhere in the profile at any point.
+
 ### Phase 1 — domain contracts and migrations (`L`)
 
 Deliver schema-versioned project/scenario/heuristic/evaluation/version/participant types,

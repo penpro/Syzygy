@@ -815,21 +815,30 @@ protocol are in [`END-GOAL-PLAN.md`](END-GOAL-PLAN.md). This file remains the sh
   restored the original July timestamps, making the run self-cleaning. Run findings: the mirror
   path follows the Windows known-folder redirect into OneDrive (a harness watching
   `%USERPROFILE%\Documents` literally sees nothing), and the catalog auto-runs on opening the
-  Drive home, so its Refresh button reads "Checking…" at first paint. Remaining unverified gate:
-  S-03 (clean install reaches local generation).
+  Drive home, so its Refresh button reads "Checking…" at first paint. Wave 14 (2026-12-05,
+  `PACKAGED-UI-WAVE14-2026-12-05.json`) closed S-03 — the last open capability — by making the
+  signed install's PROFILE virgin (both `com.penumbra.syzygy` app-data folders moved aside, then
+  restored byte-for-byte afterward) and walking the real first run: the app booted into the
+  SetupWizard with ZERO egress until the user's explicit download choice, the wizard's own
+  control downloaded Gemma 3 4B (2.49 GB, exactly two hosts: huggingface.co metadata plus the
+  us.aws.cdn.hf.co CDN that served the weights — an observed-drift finding now listed in the
+  manifest's model-downloads boundary), the engine started from the fresh download, and a real
+  Ask generation returned a 1,268-character answer with zero remote connections and loopback-only
+  webview traffic — no API key existed anywhere in the profile. Run finding: a virgin profile has
+  no Ask thread, so the Ask surface shows a "+ New ask" empty state before any composer exists.
 
 ## Current completion snapshot
 
-The machine-readable end-goal ledger currently contains **42 capabilities**: **1 is
-`implemented_unverified`, 0 are `planned`, and 41 are `verified`** — S-01 and S-07
+The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are
+`verified`**, none `implemented_unverified`, none `planned` — S-01 and S-07
 (2026-10-29), then the wave series through 2026-11-06 (see above), P-22, P-33, and S-04
 (2026-12-05), P-07, P-16, and P-17 (wave 9, 2026-12-05), P-26, P-30, and
-P-31 (wave 10, 2026-12-05), P-25 (wave 11, 2026-12-05), S-06 (wave 12, 2026-12-05), and most
-recently S-02 (wave 13, 2026-12-05), every one physically verified in the installed
-application(s) through the LAN MCP control plane and CDP-driven packaged UI. MCP onboarding
-improves operability and automated testing but does not close a research-workflow capability
-by itself. The one still unverified is the clean-install first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
-`docs/audits/CAPABILITIES.json`.
+P-31 (wave 10, 2026-12-05), P-25 (wave 11, 2026-12-05), S-06 (wave 12, 2026-12-05), S-02
+(wave 13, 2026-12-05), and finally S-03 (wave 14, 2026-12-05), every one physically verified
+in the installed application(s) through the LAN MCP control plane and CDP-driven packaged UI.
+MCP onboarding improves operability and automated testing but does not close a
+research-workflow capability by itself. The definitive contracts and gates remain in
+`END-GOAL-PLAN.md` and `docs/audits/CAPABILITIES.json`.
 
 ## Next (in intended order)
 

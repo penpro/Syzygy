@@ -1890,6 +1890,15 @@ record(
     existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE13-2026-12-05.json')),
   'mirror-restraint product copy, the verified S-02 ledger status, and the wave-13 packaged stale-mirror trace evidence are present',
 )
+record(
+  'a clean install reaches local generation without a paid API key, and the packaged first-run proves it',
+  text('frontend/src/components/SetupWizard.tsx').includes('Download &amp; start') &&
+    text('frontend/src/App.tsx').includes('decideLocalAiStartup(settings.localAiEnabled, settings.model, files)') &&
+    networkBoundaryManifestSource.includes('"origin": "https://us.aws.cdn.hf.co"') &&
+    editorLedgerSource.includes('"id": "S-03", "phase": 0, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE14-2026-12-05.json')),
+  'the first-run wizard, the engine-free startup decision, the documented model-download CDN host, the verified S-03 ledger status, and the wave-14 clean-install evidence are present',
+)
 const driveCompactionCommand = driveProjectNativeSource.slice(
   driveProjectNativeSource.indexOf('pub async fn google_drive_project_compact'),
   driveProjectNativeSource.indexOf('pub async fn google_drive_project_pull'),

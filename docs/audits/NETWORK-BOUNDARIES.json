@@ -77,7 +77,8 @@
       "defaultState": "manual",
       "activation": "a user chooses and starts a model download",
       "destinations": [
-        { "kind": "internet", "origin": "https://huggingface.co", "routePrefixes": ["/"] }
+        { "kind": "internet", "origin": "https://huggingface.co", "routePrefixes": ["/"] },
+        { "kind": "internet", "origin": "https://us.aws.cdn.hf.co", "routePrefixes": [] }
       ],
       "payloads": ["model download request", "model and projector bytes returned to the app"],
       "credentials": "none in the bundled catalog",

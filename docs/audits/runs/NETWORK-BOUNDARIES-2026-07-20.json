@@ -1,8 +1,8 @@
 {
   "format": "syzygy-network-boundary-proof",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T07:33:02.891Z",
-  "manifestDigest": "f70c280ebe169986a681534527e7e8084ddfed0d3b568d8c8959529548cebbd2",
+  "generatedAt": "2026-12-05T08:07:40.007Z",
+  "manifestDigest": "3ba67b512feed112e9f52f7ff4e4475511ceb732c01c8d3445c693108b87257f",
   "sourceDigest": "2332e3af418da961f64276a0df71ca97dcfa04a94abf155e479eaf5d89e13ec4",
   "summary": {
     "boundaryCount": 9,

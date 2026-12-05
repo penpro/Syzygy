@@ -1,0 +1,44 @@
+{
+  "runDate": "2026-12-05T08:05:06.588Z",
+  "runId": "mxa4nk4c",
+  "mode": "packaged-ui-wave14-clean-install",
+  "environment": "Signed 0.1.28 install on Windows, packaged UI driven over the WebView2 debugger (loopback only), launched behind the logging CONNECT relay (forward mode, download-direction bytes counted per connection) with the CDP Network domain as the independent webview witness. The installed binaries stayed; the PROFILE was made virgin by moving aside %APPDATA%/com.penumbra.syzygy and %LOCALAPPDATA%/com.penumbra.syzygy before launch, and both were restored intact by the harness afterward (the fresh profile, 2.3 GB model included, was deleted). No API key, Drive grant, project, or prior state of any kind was available to the app during the run.",
+  "checks": {
+    "S-03 a clean profile boots into the first-run setup wizard": true,
+    "S-03 the virgin boot produces zero egress before the user chooses a download": true,
+    "S-03 the persisted store is virgin (no projects, no ask threads, no prior state)": true,
+    "S-03 the wizard download reaches only the documented model-downloads boundary": true,
+    "S-03 the downloaded model is on disk in the fresh profile and the engine is running": true,
+    "S-03 a real local generation succeeds on the fresh profile without any API key": true,
+    "S-03 the generation window produces zero remote connections": true,
+    "S-03 the generation stays on loopback in the webview network witness": true,
+    "S-03 the webview contacted only app-internal and loopback origins across the whole run": true,
+    "S-03 every observed egress host across the run classifies into the committed manifest": true
+  },
+  "passed": true,
+  "wizardHeading": "Welcome to Syzygy",
+  "storeVirgin": { "fresh": true, "projects": 0, "asks": 0 },
+  "downloadButton": "Download & start — Gemma 3 · 4B (2.3 GB)",
+  "modelFile": "gemma-3-4b-it-Q4_K_M.gguf",
+  "windows": {
+    "firstRunBoot": { "newConnectCount": 0, "totalBytes": 0, "bytesByBoundary": {}, "webviewOrigins": ["http://ipc.localhost", "http://127.0.0.1:11435"] },
+    "wizardDownload": {
+      "newConnectCount": 2,
+      "newConnectHosts": ["huggingface.co → model-downloads", "us.aws.cdn.hf.co → model-downloads"],
+      "bytesByHost": { "huggingface.co": 8800, "us.aws.cdn.hf.co": 2493229862 },
+      "bytesByBoundary": { "model-downloads": 2493238662 },
+      "webviewOrigins": ["http://ipc.localhost", "http://127.0.0.1:11435"]
+    },
+    "localGeneration": { "newConnectCount": 0, "totalBytes": 0, "bytesByBoundary": {}, "webviewOrigins": ["http://ipc.localhost", "http://tauri.localhost", "http://127.0.0.1:11435"] }
+  },
+  "generation": {
+    "promptSent": true,
+    "answerLength": 1268,
+    "answerPreview": "A policy scenario is a formalized, structured approach to analyzing and recommending policy options, typically involving defining a problem, identifying potenti"
+  },
+  "webviewOriginsAll": ["http://ipc.localhost", "http://127.0.0.1:11435", "http://tauri.localhost"],
+  "vramBefore": "21094 MiB, 24564 MiB",
+  "vramEngine": "10273 MiB, 24564 MiB",
+  "vramAfter": "6418 MiB, 24564 MiB",
+  "notes": "The S-03 claim under test is that a clean install reaches real local generation without a paid API key. With a virgin profile, the packaged app booted into the first-run SetupWizard ('Welcome to Syzygy') and produced ZERO egress until the user's explicit download choice — nothing phones home at first launch. The wizard's own control downloaded the recommended small model (Gemma 3 4B, 2,493,238,662 observed bytes) through exactly two hosts: huggingface.co (8,800 bytes of metadata/redirect) and us.aws.cdn.hf.co, the HuggingFace CDN host that served the weights — an observed-drift finding now listed explicitly in the manifest's model-downloads boundary (it falls under the documented unpinned-CDN limitation; proof regenerated in the same commit). The engine started from the fresh download (VRAM 21.1 → 10.3 GiB window, alongside an unrelated GPU workload) and a real Ask generation on the fresh profile returned a 1,268-character answer with zero remote connections at the relay and loopback-only webview traffic — the entire generation ran on this computer with no key stored anywhere in the profile. Run finding: a virgin profile has no Ask thread, so the Ask surface shows a '+ New ask' empty state before the composer exists (first run 1 timed out waiting for the composer; the harness now takes the empty-state path). Scope: the relay witnesses the app's native (reqwest) egress and CDP the webview; OS/WebView2-runtime background traffic is outside both witnesses, matching the manifest's packet-capture limitation. The profile swap was fully reversed: originals restored byte-for-byte by rename, the fresh profile deleted."
+}

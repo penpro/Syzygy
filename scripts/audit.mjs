@@ -3120,8 +3120,10 @@ record(
     text('frontend/src/tauri.ts').includes("invoke('provider_adversarial_revoke'") &&
     text('frontend/src/tauri.ts').includes("invoke('provider_adversarial_authorization_status'") &&
     !text('frontend/src/tauri.ts').includes('disclosureAccepted') &&
-    text('frontend/src-tauri/src/bin/provider-runtime-harness.rs').includes('interop-secret-canary'),
-  'OpenAI, Anthropic, Gemini, and xAI request/stream/custom-proposal contracts plus a four-turn native exact-source locator use provider-issued call binding, stateless native-only replay, fresh disclosure, bounded pending state, content-free run metadata, and truthful no-live-proof status',
+    text('frontend/src-tauri/src/bin/provider-runtime-harness.rs').includes('interop-secret-canary') &&
+    editorLedgerSource.includes('"id": "P-25", "phase": 7, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE11-2026-12-05.json')),
+  'OpenAI, Anthropic, Gemini, and xAI request/stream/custom-proposal contracts plus a four-turn native exact-source locator use provider-issued call binding, stateless native-only replay, fresh disclosure, bounded pending state, content-free run metadata, truthful no-live-proof status, and packaged-run-verified P-25 cancellation/failure handling',
 )
 record(
   'completed single-provider reviews require explicit immutable shared archival with conflict retention and device attribution',

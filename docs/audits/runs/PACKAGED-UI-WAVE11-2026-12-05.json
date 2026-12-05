@@ -1,0 +1,40 @@
+{
+  "runDate": "2026-12-05T07:16:35.799Z",
+  "runId": "mxa2x653",
+  "mode": "packaged-ui-wave11-provider-cancel-failure",
+  "environment": "Signed 0.1.28 install on Windows, packaged UI driven over the WebView2 debugger (loopback only). The installed exe was launched with HTTPS_PROXY pointing at a dead-end proxy sink on 127.0.0.1, so every remote-provider request became a CONNECT to a local socket under harness control (stalled or refused) and no research content could leave the machine at any point. The fixture project and draft were created through the live LAN MCP tools; every gate was exercised through the product's own Remote perspective review panel, Settings key management, and the OS-native Remote model disclosure dialog (driven by desktop automation). The placeholder key was a synthetic non-secret string stored and removed through the product Settings; no real provider key was ever present and no local engine was started.",
+  "checks": {
+    "fixture: project with draft text open in the packaged workspace with the review panel": true,
+    "P-25 preflight without a stored key fails honestly and sends nothing": true,
+    "fixture: placeholder key stored through the product Settings into the OS vault": true,
+    "P-25 cancelling the native disclosure refuses the send with an honest disclosure-required state and zero connects": true,
+    "P-25 in-flight cancellation through the product Cancel control lands an honest cancelled state": true,
+    "P-25 the stalled CONNECT carried zero payload bytes past its header (nothing left the machine)": true,
+    "P-25 a hung provider connection surfaces an honest timeout failure through the product status": true,
+    "P-25 a refused provider connection surfaces an honest failed state through the product status": true,
+    "P-25 no hostile outcome added a shared provider review and the draft is untouched": true,
+    "P-25 the review surface recovers to a runnable state after every hostile outcome": true,
+    "cleanup: placeholder key removed from the OS vault through the product Settings": true
+  },
+  "passed": true,
+  "vramBefore": "21256 MiB, 24564 MiB",
+  "vramAfter": "6865 MiB, 24564 MiB",
+  "preflight": { "status": "Add a OpenAI key in Settings first.", "openaiConnects": 0 },
+  "keyStored": "Key stored in the OS vault",
+  "disclosureCancel": {
+    "status": "Remote review failed (disclosure-required).",
+    "openaiConnects": 0,
+    "statusClass": "remote-review-status error"
+  },
+  "inflightCancel": {
+    "status": "Remote review cancelled.",
+    "connects": [
+      { "mode": "stall", "target": "CONNECT api.openai.com:443 HTTP/1.1", "bytesAfterHeader": 0 }
+    ]
+  },
+  "timeout": { "status": "Remote review failed (timeout).", "connects": 1 },
+  "transport": { "status": "Remote review failed (transport).", "connects": 1 },
+  "after": { "sharedReviews": 0, "draftUnchanged": true },
+  "keyRemoved": true,
+  "notes": "The ledger claim under test is that discussion prompts (the remote provider review that archives into the shared discussions namespace) handle cancellation and failure honestly in the installed product. Five distinct hostile outcomes were produced physically and every one surfaced truthfully through the product's own status line with no partial shared state: (1) preflight with no stored key failed before any transport ('Add a OpenAI key in Settings first.') with zero connection attempts observed at the sink; (2) declining the native Remote model disclosure produced 'Remote review failed (disclosure-required).' with zero connection attempts, matching the dialog's promise that research leaves only after Send once; (3) with the request approved and hanging mid-connect, the product Cancel control aborted the in-flight call to 'Remote review cancelled.' — the sink saw exactly one stalled CONNECT api.openai.com:443 whose payload after the proxy header was zero bytes, so the TLS handshake never began and neither the key nor the research content was ever transmitted; (4) a hung connection left alone surfaced the native 60-second deadline as 'Remote review failed (timeout).'; (5) a refused CONNECT surfaced 'Remote review failed (transport).'. After all five, the shared provider review history held zero archives, the draft text was unchanged in the rendered editor, and the panel returned to a runnable idle state. Technique note: reqwest in the packaged exe honors the standard HTTPS_PROXY environment variable (system-proxy feature), which is what makes a zero-leak hostile-network gate possible against the pinned built-in HTTPS endpoints without admin rights or firewall changes; the native disclosure dialog continues to name the real destination endpoint throughout. The deeper hostile-stream grammar cases (fragmented SSE, malformed JSON, overflow) remain covered by the headless per-provider conformance suites (ANTHROPIC/GEMINI/XAI-STREAM-CONFORMANCE-2026-08-10/11), since the packaged app's endpoints are deliberately not configurable."
+}

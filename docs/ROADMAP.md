@@ -776,22 +776,33 @@ protocol are in [`END-GOAL-PLAN.md`](END-GOAL-PLAN.md). This file remains the sh
   fabricated quotes still failing closed) — both documented in `DEVELOPMENT.md` gotchas with
   regression tests. Run finding for the roadmap: a killed GUI orphans its llama-server child;
   the relaunched app adopts the listening port but its toggle cannot stop a process it did not
-  spawn — orphan-engine adoption for lifecycle control is a candidate. Remaining unverified
-  gates: P-25 (provider review under hostile streams) and the S-02/S-03/S-06 environment gates
-  (network observation, clean install).
+  spawn — orphan-engine adoption for lifecycle control is a candidate. Wave 11 (2026-12-05,
+  `PACKAGED-UI-WAVE11-2026-12-05.json`) closed P-25 with a zero-leak hostile-network gate: the
+  installed exe honors the standard `HTTPS_PROXY` environment variable, so the harness pointed it
+  at a dead-end local proxy sink and produced five hostile outcomes physically — no-key preflight
+  (honest Settings error, zero connects), declined native disclosure (disclosure-required, zero
+  connects), in-flight cancellation through the product control (one stalled CONNECT with zero
+  payload bytes past the proxy header, so the key and research content never left the machine),
+  the native 60-second timeout, and a refused-transport failure — every one surfacing truthfully
+  in the product status with zero shared archives, an untouched draft, and a recoverable panel.
+  The placeholder key was stored and removed through the product Settings; no real key and no
+  engine were involved. The fragmented/malformed/overflow stream cases remain covered by the
+  headless per-provider conformance suites because the packaged endpoints are deliberately not
+  configurable. Remaining unverified gates: the S-02/S-03/S-06 environment gates (network
+  observation, clean install).
 
 ## Current completion snapshot
 
-The machine-readable end-goal ledger currently contains **42 capabilities**: **4 are
-`implemented_unverified`, 0 are `planned`, and 38 are `verified`** — S-01 and S-07
+The machine-readable end-goal ledger currently contains **42 capabilities**: **3 are
+`implemented_unverified`, 0 are `planned`, and 39 are `verified`** — S-01 and S-07
 (2026-10-29), then the wave series through 2026-11-06 (see above), P-22, P-33, and S-04
-(2026-12-05), P-07, P-16, and P-17 (wave 9, 2026-12-05), and most recently P-26, P-30, and
-P-31 (wave 10, 2026-12-05), every one
+(2026-12-05), P-07, P-16, and P-17 (wave 9, 2026-12-05), P-26, P-30, and
+P-31 (wave 10, 2026-12-05), and most recently P-25 (wave 11, 2026-12-05), every one
 physically verified in the installed application(s) through the LAN MCP control plane and
 CDP-driven packaged UI. MCP onboarding improves
 operability and automated testing but does not close a research-workflow capability by itself.
-The four still unverified are provider review under hostile streams (P-25), network
-observation (S-02/S-06), and the clean-install first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
+The three still unverified are network observation (S-02/S-06) and the clean-install
+first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
 `docs/audits/CAPABILITIES.json`.
 
 ## Next (in intended order)

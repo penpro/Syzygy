@@ -872,6 +872,15 @@ turn; it has no MCP/Drive/filesystem/plugin/editor/network/shared-mutation autho
 custom execution, general authority design, slow-consumer/backpressure proof, packaged adversarial
 UI interaction, and opt-in live-provider evidence remain open; the durable product workflow and
 shared history are implemented.
+P-25 passed its packaged gate on 2026-12-05 (wave 11, `PACKAGED-UI-WAVE11-2026-12-05.json`): with
+the installed exe routed through a dead-end loopback proxy (standard `HTTPS_PROXY`, honored by the
+packaged reqwest), the product review surface honestly surfaced all five physically produced
+hostile outcomes — missing-key preflight, declined native disclosure (zero connects), in-flight
+cancellation through the product control (one stalled CONNECT, zero payload bytes past the proxy
+header), the native 60-second timeout, and refused-transport failure — with zero shared archives,
+an untouched draft, and a recoverable panel, so P-25 is `verified`. Hostile stream grammar
+(fragmentation, malformed JSON, overflow) remains proven by the headless per-provider conformance
+suites because packaged endpoints are deliberately fixed.
 The cross-language record gate now passes: the Rust loopback execution record is explicitly marked
 as conformance evidence and passes both the public TypeScript schema and semantic validator without
 leaking its secret or prompt canaries.

@@ -846,15 +846,13 @@ Shared-folder Ask now uses remote-first Drive retrieval, including native Google
 Docs/Sheets/Slides export. The local mirror remains available through explicit Sync so
 collaborators are not required to download large project folders.
 
-1. **Close the second-install Drive gate** — run the passing `npm run test:drive-live` proof from a
-   second account/install and attach that evidence to S-01.
-2. **Continue the Penumbra collaborative editor independently**:
+1. **Continue the Penumbra collaborative editor independently**:
    - Exact-version Lexical/Yjs packages and the initial provenance gate are now in place; continue
      authoring every node, plugin, command, schema, test, and UI here.
    - Keep domain and provider interfaces independent from editor, Drive, and AI vendors.
    - Design target: the "research editor" panel of the approved mockup (version rail,
      evaluation panel, mono metadata stamps).
-3. **Certify the open research platform boundary** — the first OpenAI fake-server/key-canary
+2. **Certify the open research platform boundary** — the first OpenAI fake-server/key-canary
    request/stream/control gates, Windows credential-vault canary, native disclosure, provider
    settings/task workflow, scoped OpenAI/Anthropic/Gemini/xAI streaming event bridge, and bounded
    custom proposal normalization, safe-subset schema-validation proof, and the narrowly authorized
@@ -868,7 +866,7 @@ collaborators are not required to download large project folders.
    sequential publisher-key rotation has now landed. Next add a useful independently built
    third-party artifact and publisher identity/reputation/revocation/recovery before
    introducing any capability-bearing world.
-4. **Harden collaboration beyond the first Drive transport** — append-only Yjs Drive sharing,
+3. **Harden collaboration beyond the first Drive transport** — append-only Yjs Drive sharing,
    share/join UI, deterministic partition convergence, a real Drive canary, persistent outbound LAN
    agents, guarded MCP catalog/share/join tooling, and exact scenario sibling reconciliation have
    landed. Snapshot-first bounded compaction is now an explicit product and MCP action: it archives
@@ -954,7 +952,7 @@ collaborators are not required to download large project folders.
    Drive setup globally reachable, separates live sharing from offline-copy handoff, and removes
    manual secondary-agent babysitting. Physical Join/convergence still decides the gate. Self-hosted
    y-websocket-compatible and P2P transports remain siblings behind the abstraction.
-5. **Independent research workflows on top** — scenarios, structured policy blocks,
+4. **Independent research workflows on top** — scenarios, structured policy blocks,
    heuristics, evaluation, versions, and review, designed and prompted from scratch for
    Syzygy's local model.
 

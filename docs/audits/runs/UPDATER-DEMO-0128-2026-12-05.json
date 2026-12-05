@@ -1,0 +1,17 @@
+{
+  "runDate": "2026-12-05T09:24:06.614Z",
+  "mode": "passive-updater-demo",
+  "node": "darktower",
+  "release": "v0.1.28 (run 47503079569: windows-latest, ubuntu-22.04, macos-15 all green; publish flipped the draft live at 2026-12-05T09:23:41Z with signed artifacts and latest.json)",
+  "environment": "The second physical installation (darktower, running the signed 0.1.27 build) was driven through its own Settings update flow over the established SSH-tunneled WebView2 debugger. No installer was touched by hand; the product did the download, signature verification, install, and relaunch itself.",
+  "checks": {
+    "updater offers 0.1.28 to the 0.1.27 install through the product UI": true,
+    "the installed exe on darktower is now 0.1.28": true,
+    "the app relaunched itself after the in-app update": true
+  },
+  "passed": true,
+  "versionBefore": "0.1.27",
+  "versionAfter": "0.1.28",
+  "processesAfter": 1,
+  "notes": "Within a minute of the publish job flipping the release live, the 0.1.27 install's disclosed manual check ('Connect & check') surfaced 'Update available: Syzygy 0.1.28', the in-app '⬇ Download & install' control streamed progress (…37%…82%), the CDP session died exactly when the app relaunched itself, and the installed exe's ProductVersion read 0.1.28 with the app running again. This matches the wave-12 S-06 update-boundary trace (github.com + release-assets.githubusercontent.com only) and demonstrates the end-to-end signed release channel on real hardware."
+}

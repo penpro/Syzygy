@@ -23,7 +23,7 @@ import {
   commitScenarioEditWithAttribution,
   type ResearchEventAttributionResult,
 } from './researchEventAttribution'
-import { subscribeAutomationProjectDocument } from './workspaceAutomationRegistry'
+import { useProjectDocRevision } from './docRevision'
 import { ScenarioGenerator } from './ScenarioGenerator'
 import { HeuristicWorkspace } from './HeuristicWorkspace'
 import { ScenarioRerunQueuePanel } from './ScenarioRerunQueuePanel'
@@ -281,8 +281,7 @@ export function scenarioDetailsRevision(scenario: ResearchScenario): string {
 export function ScenarioWorkspace({ project }: { project: ResearchProjectManifest }) {
   const researcherId = useStore((state) => state.settings.researcherId)
   const researcherName = useStore((state) => state.settings.researcherName)
-  const [doc, setDoc] = useState<Y.Doc | null>(null)
-  const [revision, setRevision] = useState(0)
+  const { doc, revision } = useProjectDocRevision(project.id)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [createTitle, setCreateTitle] = useState('')
@@ -297,22 +296,6 @@ export function ScenarioWorkspace({ project }: { project: ResearchProjectManifes
   const [votePending, setVotePending] = useState(false)
   const scenarioOperation = useRef(0)
   const voteOperation = useRef(0)
-
-  useEffect(() => {
-    let active: Y.Doc | null = null
-    const onUpdate = () => setRevision((value) => value + 1)
-    const unsubscribe = subscribeAutomationProjectDocument(project.id, (next) => {
-      active?.off('update', onUpdate)
-      active = next
-      setDoc(next)
-      next?.on('update', onUpdate)
-      setRevision((value) => value + 1)
-    })
-    return () => {
-      active?.off('update', onUpdate)
-      unsubscribe()
-    }
-  }, [project.id])
 
   const snapshot = useMemo(() => {
     if (!doc) return { scenarios: [] as ResearchScenario[], issues: [] as string[] }
@@ -500,16 +483,16 @@ export function ScenarioWorkspace({ project }: { project: ResearchProjectManifes
       voteSummary={voteSummary} currentVote={currentVote} integrityIssues={snapshot.issues}
       scenarioAttribution={scenarioAttribution} scenarioPending={scenarioPending}
       voteAttribution={voteAttribution} votePending={votePending}
-      generation={doc && selected ? <ScenarioGenerator key={selected.id} project={project} doc={doc} scenario={selected} /> : undefined}
+      generation={doc && selected ? <ScenarioGenerator key={`generator-${selected.id}`} project={project} doc={doc} scenario={selected} /> : undefined}
       collaboration={doc && selected ? <ScenarioCollaborationPanel
-        key={selected.id} doc={doc} projectId={project.id} scenario={selected}
+        key={`collaboration-${selected.id}`} doc={doc} projectId={project.id} scenario={selected}
         writesDisabled={snapshot.issues.length > 0}
       /> : undefined}
       heuristics={doc ? <HeuristicWorkspace project={project} doc={doc} /> : undefined}
       reruns={doc ? <ScenarioRerunQueuePanel project={project} doc={doc} /> : undefined}
       packs={<ScenarioPackControls project={project} doc={doc} scenarios={snapshot.scenarios} selected={selected} integrityIssues={snapshot.issues} />}
       turnWorkspace={doc && selected ? <ScenarioTurnWorkspace
-        key={selected.id}
+        key={`turns-${selected.id}`}
         doc={doc}
         projectId={project.id}
         scenario={selected}

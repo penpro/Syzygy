@@ -1,0 +1,46 @@
+{
+  "runDate": "2026-12-05T02:21:55.050Z",
+  "runId": "mx9se7l6",
+  "mode": "packaged-ui-wave9-live-generation",
+  "environment": "Signed 0.1.28 install on Windows, packaged UI driven over the WebView2 debugger (loopback only). Scenario fixture created through the live MCP tools; the generation, regeneration, and edit flows exercised through the product's own controls (Generate variant, Regenerate, Edit/Save revision). The bundled local engine (supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf) was started and stopped through the ModelBar toggle; response state was read back through the read-only read_scenario_responses MCP tool.",
+  "checks": {
+    "DOM-leak fix: exactly one generator section after shared writes": true,
+    "P-16 local provider available in the packaged generator": true,
+    "P-16 live local generation lands as an attributed model variant": true,
+    "P-17 regeneration retains variants with exact-parent lineage": true,
+    "P-07 human edit stores author and version metadata without disturbing model revisions": true,
+    "DOM-leak fix: still one generator section after generation, regeneration and edit": true
+  },
+  "passed": true,
+  "engineModel": "supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+  "vramBefore": "11981 MiB, 24564 MiB",
+  "vramEngine": "22559 MiB, 24564 MiB",
+  "vramAfter": "9901 MiB, 24564 MiB",
+  "engineStopped": true,
+  "generated": {
+    "responseId": "scenario-response-15ec40ae-4f00-4f4c-a7a1-ab59f0136320",
+    "revisionId": "scenario-revision-c2fa1cdc-dc51-458b-8673-3e3cdb6178e3",
+    "sourceKind": "model",
+    "providerId": "local",
+    "modelId": "supergemma4-26b-uncensored-fast-v2-Q4_K_M.gguf",
+    "runIdPresent": true,
+    "contentLength": 290,
+    "authorPresent": true,
+    "parentRevisionId": null
+  },
+  "regenerated": {
+    "revisionCount": 2,
+    "parentOfNew": "scenario-revision-c2fa1cdc-dc51-458b-8673-3e3cdb6178e3",
+    "currentRevisionId": "scenario-revision-8f64782f-25d8-499d-914e-d69a8a0a6d44",
+    "originalIntact": true,
+    "distinctContent": true
+  },
+  "humanEdit": {
+    "sourceKind": "human",
+    "parentOfEdit": "scenario-revision-8f64782f-25d8-499d-914e-d69a8a0a6d44",
+    "authorPresent": true,
+    "markerPresent": true,
+    "modelHistoryIntact": true
+  },
+  "notes": "Run 1 of this wave exposed a DOM defect in the packaged UI: every shared-document write stacked a dead duplicate of the conversation-turns + generator sections, and only the last copy was interactive, so automation clicks landed on dead controls. Root cause was two adjacent prop elements sharing the same React key (plus a secondary class of synchronous setState calls from Yjs events that tear React 18 commits). Both were fixed in 0.1.28 (see DEVELOPMENT.md gotchas); this run asserts the section count stays at one before and after the generation flows."
+}

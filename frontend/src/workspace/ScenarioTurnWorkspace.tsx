@@ -3,6 +3,7 @@ import type * as Y from 'yjs'
 import { useStore } from '../store'
 import { now, uid } from '../util'
 import { getProjectSharedTypes } from './projectModel'
+import { useYDocRevision } from './docRevision'
 import {
   attestScenarioTurnRevisionEvent,
   type ResearchEventAttributionResult,
@@ -283,7 +284,7 @@ export function ScenarioTurnWorkspace({
 }) {
   const researcherId = useStore((state) => state.settings.researcherId)
   const researcherName = useStore((state) => state.settings.researcherName)
-  const [, setRevision] = useState(0)
+  useYDocRevision(doc)
   const [editSession, setEditSession] = useState<TurnEditSession | null>(null)
   const [role, setRole] = useState<ScenarioTurnRole>('user')
   const [content, setContent] = useState('')
@@ -293,11 +294,6 @@ export function ScenarioTurnWorkspace({
   const [turnAttributionPending, setTurnAttributionPending] = useState(false)
   const turnOperation = useRef(0)
 
-  useEffect(() => {
-    const onUpdate = () => setRevision((value) => value + 1)
-    doc.on('update', onUpdate)
-    return () => doc.off('update', onUpdate)
-  }, [doc])
 
   useEffect(() => {
     turnOperation.current += 1

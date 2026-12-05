@@ -744,22 +744,33 @@ protocol are in [`END-GOAL-PLAN.md`](END-GOAL-PLAN.md). This file remains the sh
   switch for S-05/P-11) can now be driven the same way. The audit's truthful-status pins
   moved in the same commit. Also: release CI's `macos-14` image was retired by GitHub (jobs
   cancelled at queue time), fixed to `macos-15`; v0.1.26 stayed an unpublished draft, superseded
-  by the v0.1.27 tag. Remaining unverified gates cluster into: packaged pointer/UI interaction
-  (P-02/03/05/06/09/10/34/35), display-name attribution (P-23), generation/evaluation layers (P-07/16/17/18/24/25/26/30/31/33), presence over a live realtime
-  transport (P-11), heuristics product slice (P-04/22), and the S-02/S-03/S-04/S-05/S-06
-  environment gates (network observation, clean install, disconnected import, transport swap).
+  by the v0.1.27 tag. Wave 9 (2026-12-05, `PACKAGED-UI-WAVE9-2026-12-05.json`) closed the live
+  generation trio on the signed 0.1.28 install with the real bundled engine: the ModelBar toggle
+  started the local engine, the packaged generator produced an attributed model variant
+  (sourceKind/providerId/modelId/runId/author all recorded), the Regenerate control appended a
+  second variant whose `parentRevisionId` is exactly the first revision with the original intact,
+  and the Edit → Save revision form stored a human revision with author identity, exact parent,
+  and untouched model history — P-16, P-17, and P-07 verified. The wave's first run also exposed
+  and fixed a real product defect: scenario-detail DOM duplicated on every shared write because
+  two adjacent prop elements shared one React key (plus a secondary synchronous-setState-from-Yjs
+  tearing class, both documented in `DEVELOPMENT.md` gotchas and asserted by the wave evidence,
+  which requires the generator section count to stay at one). The engine was stopped through the
+  product toggle after the run and the VRAM release is recorded in the evidence. Remaining
+  unverified gates cluster into: generation/evaluation layers (P-25/P-26/P-30/P-31) and the
+  S-02/S-03/S-06 environment gates (network observation, clean install).
 
 ## Current completion snapshot
 
-The machine-readable end-goal ledger currently contains **42 capabilities**: **10 are
-`implemented_unverified`, 0 are `planned`, and 32 are `verified`** — S-01 and S-07
-(2026-10-29), then the wave series through 2026-11-06 (see above), and most recently P-22,
-P-33, and S-04 (2026-12-05), every one physically verified across the two installed
-applications through the LAN MCP control plane. MCP onboarding improves
+The machine-readable end-goal ledger currently contains **42 capabilities**: **7 are
+`implemented_unverified`, 0 are `planned`, and 35 are `verified`** — S-01 and S-07
+(2026-10-29), then the wave series through 2026-11-06 (see above), P-22, P-33, and S-04
+(2026-12-05), and most recently P-07, P-16, and P-17 (wave 9, 2026-12-05), every one
+physically verified in the installed application(s) through the LAN MCP control plane and
+CDP-driven packaged UI. MCP onboarding improves
 operability and automated testing but does not close a research-workflow capability by itself.
-The ten still unverified are the response workspace UI (P-07), live local generation (P-16/P-17),
-provider review and the heuristic checker (P-25/P-26), the rerun queue and comparison view
-(P-30/P-31), network observation (S-02/S-06), and the clean-install first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
+The seven still unverified are provider review and the heuristic checker (P-25/P-26), the
+rerun queue and comparison view (P-30/P-31), network observation (S-02/S-06), and the
+clean-install first-run (S-03). The definitive contracts and gates remain in `END-GOAL-PLAN.md` and
 `docs/audits/CAPABILITIES.json`.
 
 ## Next (in intended order)

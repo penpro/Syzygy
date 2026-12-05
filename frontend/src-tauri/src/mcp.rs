@@ -171,6 +171,7 @@ fn call_tool(name: &str, arguments: Value, live: &LiveCall<'_>) -> Value {
         "decide_suggestion" => live("project.decideSuggestion", arguments),
         "export_project_archive" => live("project.exportArchive", arguments),
         "export_scenario_pack" => live("project.exportScenarioPack", arguments),
+        "read_scenario_responses" => live("scenario.readResponses", arguments),
         "save_active_policy_version" => live("project.savePolicyVersion", arguments),
         "restore_active_policy_version" => live("project.restorePolicyVersion", arguments),
         "replace_active_document" => live("document.replace", arguments),
@@ -656,6 +657,14 @@ fn tool_definitions() -> Vec<Value> {
             ),
         ),
         tool(
+            "read_scenario_responses",
+            "Return one scenario's shared response variants with their complete revision histories: per revision the author, timestamp, human-or-model source kind, provider, model, run ID, and exact parent revision. Read-only; the project is unchanged.",
+            object_schema(
+                &[("scenarioId", string_schema("Existing stable scenario ID from inspect_research_state."))],
+                &["scenarioId"],
+            ),
+        ),
+        tool(
             "save_active_policy_version",
             "Save the exact active document revision as a new immutable policy-version head, then attempt a best-effort exact-envelope registered-device signature. Requires expectedDocumentRevision from read_active_project and, when one exists, expectedHeadVersionId from inspect_research_state. The response reports signed or explicitly unsigned attribution plus the post-attribution research revision; signing failure never rolls back the checkpoint and does not authenticate a person. This does not edit document text or restore history.",
             object_schema(
@@ -965,6 +974,7 @@ mod tests {
         assert!(names.contains(&"decide_suggestion"));
         assert!(names.contains(&"export_project_archive"));
         assert!(names.contains(&"export_scenario_pack"));
+        assert!(names.contains(&"read_scenario_responses"));
         assert!(names.contains(&"save_active_policy_version"));
         assert!(names.contains(&"restore_active_policy_version"));
         assert!(names.contains(&"start_adversarial_review"));
@@ -972,7 +982,7 @@ mod tests {
         assert!(names.contains(&"cancel_adversarial_review"));
         assert!(names.contains(&"save_adversarial_review"));
         assert!(names.contains(&"decide_adversarial_review"));
-        assert_eq!(names.len(), 51);
+        assert_eq!(names.len(), 52);
         assert!(names.contains(&"replace_active_document"));
         for tool_name in ["save_adversarial_review", "decide_adversarial_review"] {
             let review_tool = tools["result"]["tools"]

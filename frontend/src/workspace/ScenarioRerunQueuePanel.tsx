@@ -5,6 +5,7 @@ import { desktopRuntimeAvailable, providerCredentialStatus, type RemoteProviderI
 import { now, uid } from '../util'
 import { readPolicyVersion, readPolicyVersionHead, type PolicyVersion } from './policyVersionModel'
 import { getProjectSharedTypes } from './projectModel'
+import { useYDocRevision } from './docRevision'
 import {
   controlScenarioRerunJob,
   createScenarioRerunJob,
@@ -47,7 +48,6 @@ export function ScenarioRerunQueuePanel({ project, doc }: { project: ResearchPro
   const loadedModel = useStore((state) => state.loadedModel)
   const researcherId = settings.researcherId
   const researcherName = settings.researcherName.trim()
-  const [revision, setRevision] = useState(0)
   const [version, setVersion] = useState<PolicyVersion | null>(null)
   const [versionMessage, setVersionMessage] = useState('Checking the immutable policy head…')
   const [provider, setProvider] = useState<ScenarioEvaluationProviderId>('local')
@@ -59,11 +59,7 @@ export function ScenarioRerunQueuePanel({ project, doc }: { project: ResearchPro
   const active = useRef<{ jobId: string; controller: AbortController } | null>(null)
   const attributionOperation = useRef(0)
 
-  useEffect(() => {
-    const update = () => setRevision((value) => value + 1)
-    doc.on('update', update)
-    return () => doc.off('update', update)
-  }, [doc])
+  const revision = useYDocRevision(doc)
 
   useEffect(() => {
     attributionOperation.current += 1

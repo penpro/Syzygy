@@ -6,6 +6,7 @@ import { readAutomationEditor } from './editorAutomation'
 import { automationEditorReady, getAutomationEditorController } from './editorAutomationRegistry'
 import { deterministicChangeNote, diffPolicyVersions, type PolicyVersionDiff } from './policyVersionHistory'
 import { getProjectSharedTypes } from './projectModel'
+import { coalesceYObserver } from './docRevision'
 import {
   listPolicyVersions,
   readPolicyVersionHead,
@@ -315,7 +316,7 @@ export function PolicyVersionRail({ project }: { project: ResearchProjectManifes
         }
       }
     }
-    const observe = () => void load()
+    const observe = coalesceYObserver(() => void load())
     versionMap.observeDeep(observe)
     metadata.observe(observe)
     void load()

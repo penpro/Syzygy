@@ -1075,7 +1075,8 @@ record(
     scenarioGeneratorTestSource.includes('hosts the shared editable response workspace') &&
     editorLedgerSource.includes('frontend/src/workspace/ScenarioResponseWorkspace.tsx') &&
     editorLedgerSource.includes('docs/audits/runs/SCENARIO-RESPONSE-WORKSPACE-2026-08-01.json') &&
-    editorLedgerSource.includes('"id": "P-07", "phase": 6, "status": "implemented_unverified"') &&
+    editorLedgerSource.includes('"id": "P-07", "phase": 6, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE9-2026-12-05.json')) &&
     existsSync(join(root, 'docs/audits/runs/SCENARIO-RESPONSE-2026-07-18.json')) &&
     existsSync(join(root, 'docs/audits/runs/SCENARIO-RESPONSE-WORKSPACE-2026-08-01.json')),
   'manual no-AI creation, exact-parent human/model attribution, stale-draft zero-write recovery, hostile-history denial, bounded paging/lineage, product wiring, sibling convergence, and truthful P-07 status are present',
@@ -1237,7 +1238,8 @@ record(
     scenarioGeneratorTestSource.includes('keeps local, API, and no-AI/manual paths explicit') &&
     scenarioGeneratorTestSource.includes('disables generation before provider work when shared response integrity fails') &&
     scenarioWorkspaceGenerationSource.includes('generation={doc && selected ? <ScenarioGenerator') &&
-    editorLedgerSource.includes('"id": "P-16", "phase": 6, "status": "implemented_unverified"') &&
+    editorLedgerSource.includes('"id": "P-16", "phase": 6, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE9-2026-12-05.json')) &&
     existsSync(join(root, 'docs/audits/runs/SCENARIO-GENERATION-2026-07-18.json')),
   'selected-scenario-only snapshots, explicit bounds, hostile-output rejection, exact-source commit, local-off refusal, native remote envelope, honest UI, attributed response persistence, and truthful P-16 status are present',
 )
@@ -1256,7 +1258,8 @@ record(
     scenarioResponseWorkspaceSource.includes('props.onRegenerate(response)') &&
     scenarioGeneratorSource.includes('onRegenerate={(response) => void generate(response)}') &&
     scenarioResponseWorkspaceTestSource.includes('bounds visible lineage and exposes response pagination') &&
-    editorLedgerSource.includes('"id": "P-17", "phase": 6, "status": "implemented_unverified"') &&
+    editorLedgerSource.includes('"id": "P-17", "phase": 6, "status": "verified"') &&
+    existsSync(join(root, 'docs/audits/runs/PACKAGED-UI-WAVE9-2026-12-05.json')) &&
     existsSync(join(root, 'docs/audits/runs/SCENARIO-REGENERATION-2026-07-18.json')),
   'bounded parent context, exact-current response guard, appended model revision, retained root/siblings, convergence, stale/cross-scenario denial, lineage UI, and truthful P-17 status are present',
 )
@@ -1533,7 +1536,8 @@ const scenarioCollaborationSource = text('frontend/src/workspace/ScenarioCollabo
 const scenarioCollaborationTestSource = text('frontend/src/workspace/ScenarioCollaborationPanel.ui.test.tsx')
 record(
   'scenario product workspace remains live, engine-free, stale-safe, and integrity-read-only',
-  scenarioWorkspaceSource.includes('subscribeAutomationProjectDocument(project.id') &&
+  scenarioWorkspaceSource.includes('useProjectDocRevision(project.id') &&
+    text('frontend/src/workspace/docRevision.ts').includes('queueMicrotask') &&
     scenarioWorkspaceSource.includes('scenarioDetailsRevision(current) !== editingHead') &&
     scenarioWorkspaceSource.includes('if (!graph.healthy)') &&
     scenarioWorkspaceSource.includes('createScenario(writableShared().scenarios') &&
@@ -2462,7 +2466,7 @@ record(
     pluginWorkspaceSource.includes('plugin never receives draft mutation authority') &&
     text('frontend/src/automationBridge.ts').includes("case 'plugin.applyAccepted'") &&
     mcpSource.includes('"apply_accepted_plugin_review" => live("plugin.applyAccepted"') &&
-    mcpSource.includes('assert_eq!(names.len(), 51)') &&
+    mcpSource.includes('assert_eq!(names.len(), 52)') &&
     text('scripts/mcp-harness.mjs').includes("tool.name === 'apply_accepted_plugin_review'") &&
     platformContractsSource.includes('"pluginReview": "shared-proposal-ledger-human-decision-revision-guarded-attributed-application"') &&
     frontendPackage.scripts?.['test:plugin-composition']?.includes('pluginReviewApplication.test.ts') &&
@@ -2741,7 +2745,7 @@ record(
     automationBridgeSource.includes("case 'project.configureRelayPolicy'") &&
     mcpSource.includes('"inspect_relay_approval_policy"') &&
     mcpSource.includes('"configure_relay_approval_policy"') &&
-    mcpSource.includes('assert_eq!(names.len(), 51)') &&
+    mcpSource.includes('assert_eq!(names.len(), 52)') &&
     mcpHarnessSource.includes("tool.name === 'inspect_relay_approval_policy'") &&
     mcpHarnessSource.includes("tool.name === 'configure_relay_approval_policy'") &&
     relayPolicyAutomationEvidence.includes('"supervisedRunId": "20260811-165714-c11043"') &&

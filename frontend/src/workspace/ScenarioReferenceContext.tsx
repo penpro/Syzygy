@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type * as Y from 'yjs'
 import { getProjectSharedTypes } from './projectModel'
 import { listScenarios, type ResearchScenario } from './scenarioModel'
-import { subscribeAutomationProjectDocument } from './workspaceAutomationRegistry'
+import { useProjectDocRevision } from './docRevision'
 
 interface ScenarioReferenceState {
   projectId: string
@@ -13,24 +13,7 @@ interface ScenarioReferenceState {
 const ScenarioReferenceContext = createContext<ScenarioReferenceState | null>(null)
 
 export function ScenarioReferenceProvider({ projectId, children }: { projectId: string; children: ReactNode }) {
-  const [doc, setDoc] = useState<Y.Doc | null>(null)
-  const [revision, setRevision] = useState(0)
-
-  useEffect(() => {
-    let active: Y.Doc | null = null
-    const onUpdate = () => setRevision((value) => value + 1)
-    const unsubscribe = subscribeAutomationProjectDocument(projectId, (next) => {
-      active?.off('update', onUpdate)
-      active = next
-      setDoc(next)
-      next?.on('update', onUpdate)
-      setRevision((value) => value + 1)
-    })
-    return () => {
-      active?.off('update', onUpdate)
-      unsubscribe()
-    }
-  }, [projectId])
+  const { doc, revision } = useProjectDocRevision(projectId)
 
   const scenarios = useMemo(
     () => doc ? listScenarios(getProjectSharedTypes(doc).scenarios) : [],

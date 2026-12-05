@@ -163,9 +163,13 @@ workspace. Manual no-AI creation and human editing append exact-parent revisions
 and display-name snapshots; model revisions retain provider/model/run provenance. The product keeps
 a stale unsaved draft visible, refuses its save before mutation, rechecks hostile history before
 manual or provider work, exposes explicit reload, and bounds response/lineage rendering. Disconnected product edits retain sibling
-branches and converge deterministically. Authenticated identity, trusted clocks, explicit sibling
-resolution, packaged physical two-client interaction, and near-limit performance remain open, so
-the capability remains `implemented_unverified`.
+branches and converge deterministically. The decisive packaged gate passed physically on
+2026-12-05 (`PACKAGED-UI-WAVE9-2026-12-05.json`): a human edit through the real Edit → Save
+revision form on the signed 0.1.28 install appended a third revision with human sourceKind,
+author identity, and the exact prior model revision as parent, while both model revisions
+(provider/model/run provenance included) remained byte-identical — so P-07 is `verified`.
+Authenticated identity, trusted clocks, explicit sibling resolution, and near-limit performance
+remain roadmap hardening.
 
 P-08 now has an original shared proposal/decision ledger and live stable-ID editor card. Proposals
 retain exact source revision plus human/model provenance; decisions retain reviewer attribution and
@@ -918,8 +922,12 @@ identity, semantic quality, and evaluation remain roadmap hardening.
 
 P-22 now has a real-domain four-node branch fixture that preserves stable ancestry, ordered
 turn/revision content, and workflow state through portable export, local persistence, and disconnected
-IndexedDB reopen. Missing-parent failures remain visible after import. Packaged two-install interaction
-is still open, so it is `implemented_unverified`.
+IndexedDB reopen. Missing-parent failures remain visible after import. The decisive packaged
+two-install gate passed physically on 2026-12-05 (`DUAL-PACKAGED-UI-WAVE8-2026-12-05.json`): a
+branchy project exported through the product serializer imported through the packaged UI on the
+second machine while an outbound firewall cut observably severed every path to the primary, a
+byte-flipped copy failed closed on the envelope checksum with no project created, and the scenario
+branch graph verified identical after the cut lifted — so P-22 is `verified`.
 
 P-24 now separates human acceptance from draft mutation. Its product action binds the exact
 proposal and accepted decision to a deterministic unchanged-policy fingerprint, exact live editor
@@ -956,9 +964,12 @@ duplicates, and abort the complete atomic Yjs import on any same-ID content coll
 turn, revision, edit, lineage, timestamp, and author attribution round-trip into a different project.
 New packs persist durable heads and parent sets; checksummed v1 packs become deterministic
 `migration-v1` chains before import. The current v2 schema is discoverable through
-`syzygy_platform_contracts`. Authenticated identity, trusted clocks,
-packaged OS file-dialog interaction, and external third-party reader interoperability remain unproven,
-so it is `implemented_unverified`.
+`syzygy_platform_contracts`. The decisive packaged gate passed physically on 2026-12-05
+(`DUAL-PACKAGED-UI-WAVE8-2026-12-05.json`): the CC0 sample pack imported through the validated
+plan flow in the packaged UI, a malformed pack failed closed with zero writes, and an exported
+pack re-imported cross-install into a fresh project — so P-33 is `verified`. Authenticated
+identity, trusted clocks, and external third-party reader interoperability remain roadmap
+hardening.
 
 S-06 now has a strict versioned manifest covering eight network boundaries, matching Settings/onboarding/update copy, a production-source URL-origin classifier, adversarial unknown-field/missing-copy/unlisted-origin fixtures, and a sanitized committed proof. The manifest is available through MCP. It makes source and copy drift mechanically reviewable but does not claim cross-platform packet capture, DNS/CDN pinning, third-party SDK payload inspection, or paid-provider live compatibility.
 

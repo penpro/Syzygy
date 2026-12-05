@@ -22,6 +22,7 @@ import {
 import { validateProviderToolProposal } from '../providerToolValidation'
 import { getAutomationEditorController } from './editorAutomationRegistry'
 import { getProjectSharedTypes, projectStateFingerprint } from './projectModel'
+import { coalesceYObserver } from './docRevision'
 import {
   inspectProviderReviewHistory,
   readProviderReviewArchive,
@@ -277,7 +278,7 @@ export function RemoteResearchReview({ project }: { project: ResearchProjectMani
 
   useEffect(() => {
     let activeDiscussions: Y.Map<unknown> | null = null
-    const onHistoryUpdate = () => setResearchTick((value) => value + 1)
+    const onHistoryUpdate = coalesceYObserver(() => setResearchTick((value) => value + 1))
     const unsubscribe = subscribeAutomationProjectDocument(project.id, (next) => {
       activeDiscussions?.unobserve(onHistoryUpdate)
       activeDiscussions = next ? getProjectSharedTypes(next).discussions : null

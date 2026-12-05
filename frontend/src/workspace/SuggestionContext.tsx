@@ -12,7 +12,7 @@ import {
   type SuggestionDecisionKind,
   type SuggestionEvent,
 } from './suggestionModel'
-import { subscribeAutomationProjectDocument } from './workspaceAutomationRegistry'
+import { useProjectDocRevision } from './docRevision'
 import { getAutomationEditorController, type AutomationEditorSnapshot } from './editorAutomationRegistry'
 import { applyAcceptedSuggestion } from './suggestionApplication'
 import {
@@ -45,27 +45,10 @@ const SuggestionContext = createContext<SuggestionState | null>(null)
 export function SuggestionProvider({ projectId, children }: { projectId: string; children: ReactNode }) {
   const researcherId = useStore((state) => state.settings.researcherId)
   const researcherName = useStore((state) => state.settings.researcherName)
-  const [doc, setDoc] = useState<Y.Doc | null>(null)
-  const [revision, setRevision] = useState(0)
+  const { doc, revision } = useProjectDocRevision(projectId)
   const [attribution, setAttribution] = useState<SuggestionState['attribution']>(null)
   const [attributionPendingEventId, setAttributionPendingEventId] = useState<string | null>(null)
   const attributionOperation = useRef(0)
-
-  useEffect(() => {
-    let active: Y.Doc | null = null
-    const onUpdate = () => setRevision((value) => value + 1)
-    const unsubscribe = subscribeAutomationProjectDocument(projectId, (next) => {
-      active?.off('update', onUpdate)
-      active = next
-      setDoc(next)
-      next?.on('update', onUpdate)
-      setRevision((value) => value + 1)
-    })
-    return () => {
-      active?.off('update', onUpdate)
-      unsubscribe()
-    }
-  }, [projectId])
 
   useEffect(() => {
     attributionOperation.current += 1

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type * as Y from 'yjs'
 import { useStore } from '../store'
 import type { ResearchProjectManifest } from './schema'
-import { subscribeAutomationProjectDocument } from './workspaceAutomationRegistry'
+import { useProjectDocRevision } from './docRevision'
 import { getAutomationEditorController } from './editorAutomationRegistry'
 import { getProjectSharedTypes, projectStateFingerprint } from './projectModel'
 import {
@@ -380,8 +380,7 @@ export function PluginWorkspaceContent({
 export function PluginWorkspace({ project }: { project: ResearchProjectManifest }) {
   const researcherId = useStore((state) => state.settings.researcherId)
   const researcherName = useStore((state) => state.settings.researcherName)
-  const [doc, setDoc] = useState<Y.Doc | null>(null)
-  const [revision, setRevision] = useState(0)
+  const { doc, revision } = useProjectDocRevision(project.id)
   const [registryRevision, setRegistryRevision] = useState(0)
   const [installationRevision, setInstallationRevision] = useState(0)
   const [manifestFile, setManifestFile] = useState<File | null>(null)
@@ -422,18 +421,6 @@ export function PluginWorkspace({ project }: { project: ResearchProjectManifest 
     })()
     return () => { cancelled = true }
   }, [])
-  useEffect(() => {
-    let active: Y.Doc | null = null
-    const update = () => setRevision((value) => value + 1)
-    const unsubscribe = subscribeAutomationProjectDocument(project.id, (next) => {
-      active?.off('update', update)
-      active = next
-      setDoc(next)
-      next?.on('update', update)
-      update()
-    })
-    return () => { active?.off('update', update); unsubscribe() }
-  }, [project.id])
 
   const packages = useMemo(() => pluginPackageRegistry.list(), [registryRevision])
   const installedPackages = useMemo(() => pluginInstallationCatalog.list(), [installationRevision])

@@ -47,6 +47,7 @@ import type { ScenarioLabel, ScenarioLabelAssignment } from './workspace/scenari
 import { listScenarios, type ResearchScenario, type ScenarioStatus, type ScenarioTurn, type ScenarioTurnRole } from './workspace/scenarioModel'
 import { createProjectArchive } from './workspace/projectArchive'
 import { createScenarioPack } from './workspace/scenarioPack'
+import { readScenarioResponses } from './workspace/scenarioResponseModel'
 import type { ScenarioVoteChoice } from './workspace/scenarioVoteModel'
 import { refreshDriveProjectDiscovery } from './workspace/driveProjectDiscovery'
 import {
@@ -598,6 +599,23 @@ export async function dispatchAutomationRequest(
         project: summarizeProject(project, latest.activeProjectId),
         archive,
         byteLength: archive.length,
+      }
+    }
+    case 'scenario.readResponses': {
+      const latest = useStore.getState()
+      const project = latest.projects.find(
+        (candidate) => candidate.id === latest.activeProjectId && !candidate.archivedAt,
+      )
+      if (!project) throw new Error('No research project is active; list or create a project first')
+      const document = getAutomationProjectDocument(project.id)
+      const { discussions } = getProjectSharedTypes(document)
+      const scenarioId = requiredString(params, 'scenarioId')
+      const responses = readScenarioResponses(discussions, scenarioId)
+      return {
+        project: summarizeProject(project, latest.activeProjectId),
+        scenarioId,
+        responses: responses ?? [],
+        responseCount: responses?.length ?? 0,
       }
     }
     case 'project.exportScenarioPack': {

@@ -866,8 +866,8 @@ record(
     projectArchiveUiSource.includes('if (file.size > PROJECT_ARCHIVE_MAX_FILE_BYTES)') &&
     projectArchiveUiTestSource.includes('keeps import available without an existing project') &&
     projectStoreSource.includes('addImportedProject: (value) =>') &&
-    text('docs/audits/CAPABILITIES.json').includes('"id": "S-04", "phase": 3, "status": "implemented_unverified"') &&
-    text('docs/audits/CAPABILITIES.json').includes('"id": "P-22", "phase": 6, "status": "implemented_unverified"') &&
+    text('docs/audits/CAPABILITIES.json').includes('"id": "S-04", "phase": 3, "status": "verified"') &&
+    text('docs/audits/CAPABILITIES.json').includes('"id": "P-22", "phase": 6, "status": "verified"') &&
     existsSync(join(root, 'docs/audits/runs/PORTABLE-ARCHIVE-2026-07-16.json')) &&
     existsSync(join(root, 'docs/audits/runs/SCENARIO-BRANCH-ARCHIVE-2026-07-19.json')),
   'checksummed exact-state envelope, bounded input, fail-closed manifest/document identity, migration-before-fingerprint local rebinding, collision/orphan refusal, exact scenario graph and integrity retention, v1 and current offline IndexedDB reopen, accessible product controls, and truthful P-22/S-04 statuses are present',
@@ -1412,7 +1412,7 @@ record(
     scenarioPackSampleSource.includes('"license": "CC0-1.0"') &&
     scenarioPackPlatformContractSource.includes('syzygy-scenario-pack-v2.schema.json') &&
     scenarioPackPlatformContractSource.includes('"scenarioPackSchema": scenario_pack_schema') &&
-    editorLedgerSource.includes('"id": "P-33", "phase": 6, "status": "implemented_unverified"') &&
+    editorLedgerSource.includes('"id": "P-33", "phase": 6, "status": "verified"') &&
     existsSync(join(root, 'docs/audits/runs/SCENARIO-PACKS-2026-07-19.json')) &&
     existsSync(join(root, 'docs/audits/runs/SCENARIO-TURN-RECONCILIATION-2026-08-10.json')),
   'ancestor-closed authoring history, durable revision heads/parents, canonical SHA-256, strict current schema plus v1 migration, adversarial decode, atomic collision refusal, explicit no-model/network product flow, MCP schema discovery, and truthful P-33 status are present',

@@ -1,0 +1,28 @@
+{
+  "runDate": "2026-12-05T00:47:35.036Z",
+  "runId": "mx9p0wak",
+  "mode": "dual-packaged-ui-wave8-archives-packs",
+  "environment": "Two physical Windows machines running the signed 0.1.27 install. Both packaged UIs driven over the WebView2 debugger (loopback only; the second machine reached through an SSH tunnel). All exports produced by the product's own serializers via the read-only MCP export tools; all imports performed through the real file inputs in the packaged UI.",
+  "disconnectedDimension": "Before the archive import, an outbound firewall rule on the second machine blocked ALL traffic to the primary (by remote IP, so the WebView2 websockets were cut too, not just the host process). The cut observably severed the LAN control-plane link; the import ran with only loopback automation available. The rule was lifted afterward and the agent reconnected before any MCP-level verification.",
+  "checks": {
+    "P-33 CC0 sample pack imports through the validated plan flow": true,
+    "P-33 malformed pack fails closed with zero writes": true,
+    "P-33 exported pack is schema-shaped and carries the scenarios": true,
+    "P-22 archive exported through the product serializer": true,
+    "P-22 tampered archive fails closed with no project created": true,
+    "S-04 second machine imported the archive while cut off from the primary (local transport)": true,
+    "P-22 scenario branch graph preserved exactly (parents, revisions, current head)": true,
+    "P-33 exported pack re-imports on the second machine": true
+  },
+  "passed": true,
+  "sourceGraph": {
+    "revisionCount": 3,
+    "parentEditCount": 1,
+    "note": "A branchy project (root scenario + two child branches, a turn with three revisions) was exported, tampered-with copy rejected by envelope checksum, genuine copy imported offline; parents, revision count, current head edit id, and revision parent ids verified identical on the second machine after reconnect."
+  },
+  "tamperRejectionMessage": "Project archive envelope checksum does not match",
+  "packRejectionMessage": "Scenario pack envelope has unknown or missing fields",
+  "networkCutApplied": true,
+  "cutSeveredControlPlane": true,
+  "crossInstallPackNote": "The exported pack was imported into a fresh project on the second machine: the validated import plan dedupes scenarios with identical ids and content to zero adds, so re-importing into the copied project would be a no-op by design."
+}

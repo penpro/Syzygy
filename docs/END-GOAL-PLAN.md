@@ -455,9 +455,13 @@ P-01/P-13/P-23/P-27–P-29/S-04 pass.
 Progress: create/open/rename/archive, stable participant identity, immutable versions, safe
 restore-as-new, and an engine-free portable archive product path exist. The archive is checksummed,
 identity-bound, stripped of prior transport on import, collision/orphan-state safe, and proven to
-reopen from fake IndexedDB without a network provider. Two-clean-install packaged transfer,
-attachment storage, crash/power-loss fault injection, recovery/backups/quota UI, and decisive
-S-04 verification remain open.
+reopen from fake IndexedDB without a network provider. S-04 is decisively verified
+(DUAL-PACKAGED-UI-WAVE8-2026-12-05.json): the second installed machine imported the archive
+through the packaged UI while an outbound firewall cut (by remote IP, so webview traffic too)
+observably severed every path to the exporting machine, a tampered copy failed closed on the
+envelope checksum with no project created, and the branch graph verified identical after
+reconnect. Attachment storage, crash/power-loss fault injection, and recovery/backups/quota UI
+remain open.
 
 ### Phase 4 — Drive projects and asynchronous CRDT (`XL`)
 

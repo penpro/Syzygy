@@ -49,6 +49,7 @@ import {
 import { ScenarioReferenceProvider, useScenarioReferenceState } from './ScenarioReferenceContext'
 import { SourceReferenceProvider, useSourceReferenceState } from './SourceReferenceContext'
 import { SuggestionProvider, useSuggestionState } from './SuggestionContext'
+import { SuggestionGenerateControl } from './SuggestionGenerateControl'
 import { suggestionSourceRevision } from './suggestionApplication'
 
 const editorTheme = {
@@ -71,7 +72,13 @@ const editorTheme = {
   },
 }
 
-function Toolbar({ sharedMode }: { sharedMode: 'drive' | 'websocket' | null }) {
+function Toolbar({
+  project,
+  sharedMode,
+}: {
+  project: ResearchProjectManifest
+  sharedMode: 'drive' | 'websocket' | null
+}) {
   const shared = sharedMode !== null
   const [editor] = useLexicalComposerContext()
   const policyContentState = usePolicyContentBridgeState()
@@ -247,6 +254,15 @@ function Toolbar({ sharedMode }: { sharedMode: 'drive' | 'websocket' | null }) {
         </button>
         {suggestionError ? <span className="suggestion-compose-error" role="alert">{suggestionError}</span> : null}
       </span>
+      <SuggestionGenerateControl
+        project={project}
+        onProposed={(suggestionId) => {
+          editor.update(
+            () => $getRoot().append($createSuggestionNode(suggestionId)),
+            { tag: 'syzygy-suggestion-propose' },
+          )
+        }}
+      />
       <span className="research-toolbar-rule" aria-hidden="true" />
       <button type="button" aria-label="Bold" onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')}><b>B</b></button>
       <button type="button" aria-label="Italic" onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')}><i>I</i></button>
@@ -349,7 +365,7 @@ export function ResearchEditor({ project }: { project: ResearchProjectManifest }
           <SourceReferenceProvider projectId={project.id}>
           <SuggestionProvider projectId={project.id}>
           <AutomationEditorRegistration projectId={project.id} />
-          <Toolbar sharedMode={project.transport.kind === 'local' ? null : project.transport.kind} />
+          <Toolbar project={project} sharedMode={project.transport.kind === 'local' ? null : project.transport.kind} />
           <ResearchPresence
             projectId={project.id}
             documentId={project.documentId}

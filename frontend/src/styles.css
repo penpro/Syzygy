@@ -3239,6 +3239,37 @@ input.workspace-title-input:focus {
   color: var(--danger);
   font-size: 0.78rem;
 }
+.suggestion-generate-control {
+  display: inline-grid;
+  min-width: min(360px, 100%);
+  grid-template-columns: minmax(160px, 1fr) auto auto;
+  gap: 3px;
+}
+.suggestion-generate-control input {
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.suggestion-generate-control input:disabled {
+  color: var(--faint);
+}
+.suggestion-generate-control button.danger {
+  color: var(--danger);
+}
+.suggestion-generate-note,
+.suggestion-generate-status {
+  grid-column: 1 / -1;
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+.suggestion-generate-status.error {
+  color: var(--danger);
+}
 .scenario-reference-host {
   display: inline;
 }

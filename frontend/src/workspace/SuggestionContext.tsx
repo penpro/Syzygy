@@ -16,6 +16,11 @@ import { useProjectDocRevision } from './docRevision'
 import { getAutomationEditorController, type AutomationEditorSnapshot } from './editorAutomationRegistry'
 import { applyAcceptedSuggestion } from './suggestionApplication'
 import {
+  commitSuggestionGeneration,
+  type SuggestionGenerationOutput,
+  type SuggestionGenerationRequest,
+} from './suggestionGeneration'
+import {
   attestSuggestionEvent,
   type ResearchEventAttributionResult,
 } from './researchEventAttribution'
@@ -28,6 +33,10 @@ interface SuggestionState {
   attribution: { eventId: string; result: ResearchEventAttributionResult } | null
   attributionPendingEventId: string | null
   createHumanSuggestion: (content: string, sourceDocumentRevision: string) => CollaborativeSuggestion
+  createModelSuggestion: (
+    request: SuggestionGenerationRequest,
+    output: SuggestionGenerationOutput,
+  ) => CollaborativeSuggestion
   decide: (
     suggestionId: string,
     expectedProposalEventId: string,
@@ -107,6 +116,25 @@ export function SuggestionProvider({ projectId, children }: { projectId: string;
         authorDisplayName: author.displayName,
         timestamp: now(),
       })
+      publishAttribution(suggestion.proposal)
+      return suggestion
+    },
+    createModelSuggestion: (request, output) => {
+      if (!shared) throw new Error('The collaboration document is still loading')
+      identity()
+      const suggestion = commitSuggestionGeneration(
+        shared.discussions,
+        getAutomationEditorController(projectId),
+        request,
+        output,
+        {
+          suggestionId: uid(),
+          eventId: uid(),
+          authorId: 'model-local',
+          authorDisplayName: 'Local model',
+          timestamp: now(),
+        },
+      )
       publishAttribution(suggestion.proposal)
       return suggestion
     },

@@ -846,6 +846,25 @@ app end-to-end: add → cite → archive (chip flips archived, toolbar select em
 reopen). Open follow-ups: per-source citation counts in the panel, a research-event attestation
 resolver for source events, and packaged two-install interaction.
 
+## 2026-12-14 — local-AI suggestion task (first workspace-AI increment on the bundled model)
+
+The research-workflow lane gained its first generation task that runs end-to-end on the bundled
+local engine with no account or key: **Suggest with local AI**. A survey of the existing routes
+showed scenario generation, heuristic checks, and scenario evaluation were already properly
+engineered for the local model (decode-time `json_schema` grammars, temperature 0 for judgments,
+one repair attempt, bounded budgets, injection-resistant snapshots), while the suggestion lifecycle
+(P-24) had human proposals only and the draft-review surface was remote-only — contradicting the
+product's own thesis. `suggestionGeneration.ts` is the bounded contract (frozen semantic draft
+snapshot + suggestion-excluding policy fingerprint + researcher direction; exact output envelope;
+commit recomputes the live fingerprint so a draft edited mid-generation is a zero-write failure).
+`suggestionGenerationRuntime.ts` is the local-only adapter, reusing the Aphelion-derived generator
+discipline (single-artifact output contract, fence stripping) over `streamChat`. The committed
+proposal carries `model · local · <model> · run <id>` provenance and enters the untouched human
+decide/apply path, so accepted AI work stays attributed to its human accepter. The toolbar control
+stays visible-but-disabled with honest copy when the engine is off, and exposes cancellation.
+Open follow-ups: a local route for the draft-review/discussion surface (today remote-only), and
+remote adapters for the suggestion task behind the same contract.
+
 ## Current completion snapshot
 
 The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are

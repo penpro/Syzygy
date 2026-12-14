@@ -468,6 +468,16 @@ shows **Saving device signature…**, a shortened installation-key signature con
 explicit unsigned reason. This copy must say installation/device—not verified person or reviewer—and
 must never imply that signature failure discarded the already-saved suggestion event.
 
+**Suggest with local AI** sits beside the manual composer and runs the bundled local model with an
+optional researcher direction. Copy keeps the local-first voice: the run needs no account or key,
+and the generated proposal "is added for review; the draft is unchanged." The control never hides
+itself — when local AI is off or no text model is loaded it stays visible, disabled, with the honest
+note that manual suggestions still work. A run exposes **Cancel** while in flight; cancellation and
+failures state plainly that nothing was proposed. A draft edited during generation surfaces the
+zero-write error ("nothing was proposed") instead of committing against stale content. The resulting
+card is the same review card with model provenance (`local · <model> · run <id>`); the copy must
+never present a model proposal as applied, accepted, or human-authored.
+
 ## MCP connection guide
 
 Settings includes a **Connect an LLM** guide for people who should not need to understand MCP

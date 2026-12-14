@@ -112,7 +112,10 @@
 | `frontend/src/workspace/suggestionModel.ts` | Penumbra original | Immutable peer-namespaced proposal/decision ledger with exact-proposal guards, replay safety, model provenance, and explicit concurrent decision conflicts |
 | `frontend/src/workspace/suggestionAutomation.ts` | Penumbra original | Exact project/research-revision guarded suggestion proposal/decision mutations for semantic MCP automation without draft authority |
 | `frontend/src/workspace/suggestionApplication.ts` | Penumbra original | Deterministic suggestion-excluding policy fingerprint plus exact proposal/decision/editor-revision and marker-identity guards for linked review-policy application |
-| `frontend/src/workspace/SuggestionContext.tsx` | Penumbra original | Live project-Y.Doc suggestion projection and attributed human proposal/decision actions |
+| `frontend/src/workspace/SuggestionContext.tsx` | Penumbra original | Live project-Y.Doc suggestion projection and attributed human proposal/decision actions plus the model-proposal commit path |
+| `frontend/src/workspace/suggestionGeneration.ts` | Penumbra original | Bounded local suggestion-generation request/output contract with exact draft-fingerprint and project-identity commit guards |
+| `frontend/src/workspace/suggestionGenerationRuntime.ts` | Penumbra original | Local llama.cpp adapter for suggestion generation: single-statement prompt discipline, fence stripping, bounded completion budget |
+| `frontend/src/workspace/SuggestionGenerateControl.tsx` | Penumbra original | Toolbar control that runs the local suggestion task with cancellation and honest unavailable/error states |
 | `frontend/src/workspace/nodes/SuggestionNode.tsx` | Penumbra original | Stable-ID-only live suggestion preview with explicit accept/reject, missing-target, decided, and conflict states |
 | `frontend/src/workspace/ScenarioReferenceContext.tsx` | Penumbra original | Live project-Y.Doc scenario projection used by the editor toolbar and rename-safe reference rendering |
 | `frontend/src/workspace/ResearchEditor.tsx` | Penumbra original | Original Syzygy editor composition, formatting toolbar, and local provider wiring |

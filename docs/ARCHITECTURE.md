@@ -520,6 +520,17 @@ It then replaces that marker through the existing semantic editor controller wit
 policy block whose stable ID is the suggestion ID. The controller rechecks the revision at mutation,
 so a preparation/replacement race leaves the draft untouched. The application does not add MCP
 authority or make reviewer identity authenticated.
+`suggestionGeneration.ts` adds the local-AI suggestion task on top of that lifecycle: a bounded
+request freezes the semantic draft snapshot, its suggestion-excluding policy fingerprint, and the
+researcher direction; output validation enforces the exact envelope on the requested route; and the
+commit recomputes the live fingerprint so a draft edited during generation is a zero-write failure.
+`suggestionGenerationRuntime.ts` routes the request to the bundled llama.cpp engine only (no remote
+adapters on this task yet) with a single-statement prompt contract, treats the draft as untrusted
+content, strips fenced wrappers, and bounds the completion budget. The committed proposal carries
+`model` source provenance (`local`, executed model, run ID) and enters the same human decide/apply
+path — the model never touches the policy root, and acceptance stays attributed to its human
+reviewer. `SuggestionGenerateControl.tsx` is the toolbar surface with cancellation and explicit
+engine-unavailable and failure states.
 
 `heuristicsModel.ts` is the first non-editor shared research domain service. Each heuristic is a
 nested Y.Map so concurrent edits to different fields merge instead of replacing an opaque object;

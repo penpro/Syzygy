@@ -532,6 +532,22 @@ path — the model never touches the policy root, and acceptance stays attribute
 reviewer. `SuggestionGenerateControl.tsx` is the toolbar surface with cancellation and explicit
 engine-unavailable and failure states.
 
+`localResearchTask.ts` gives the draft-review surface a bundled-engine route beside the
+remote-provider one: a bounded request freezes the trimmed draft into a single fingerprinted
+snapshot (`document-<id>-<sha256>`), the system instruction treats the draft as untrusted content
+and forbids claims to unsupplied sources, and the run is bounded, cancellable, and fails closed on
+an empty or oversized response. `localReviewHistory.ts` stores shared immutable archives for those
+runs under the separate `local-review:v1:` discussions namespace — deliberately not the
+`provider-review:v1:` namespace, whose strict schema fixes the four remote provider IDs; peers on
+older builds filter by prefix and never parse local archives, so their provider-review history
+stays healthy. The local domain mirrors the provider archive discipline: canonical-JSON SHA-256
+record hashes, exact fail-closed parsing, per-archive and total byte bounds, run-identity conflict
+surfacing, and a research-revision guard that makes a stale save a zero-write failure. Local
+archives carry model and timing provenance but no provider run record, and are saved without
+device attestation in this version (the attestation event-kind list is closed; extending it is the
+same follow-up as for source events). `LocalResearchReview.tsx` is the Local perspective panel
+above the Remote perspective; the verified remote review surface is unchanged.
+
 `heuristicsModel.ts` is the first non-editor shared research domain service. Each heuristic is a
 nested Y.Map so concurrent edits to different fields merge instead of replacing an opaque object;
 a nested edit map retains unique author/time/changed-field/value events. Reads validate and

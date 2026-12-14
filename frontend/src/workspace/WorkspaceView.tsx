@@ -2,6 +2,7 @@ import { useStore } from '../store'
 import { GoogleDriveButton } from '../components/GoogleDriveButton'
 import { DriveProjectControls } from './DriveProjectControls'
 import { ResearchEditor } from './ResearchEditor'
+import { LocalResearchReview } from './LocalResearchReview'
 import { RemoteResearchReview } from './RemoteResearchReview'
 import { AdversarialReviewWorkspace } from './AdversarialReviewWorkspace'
 import { PolicyVersionRail } from './PolicyVersionRail'
@@ -127,6 +128,7 @@ export function WorkspaceView() {
         <aside className="workspace-evaluate" aria-label="Scenario workspace">
           <SourcesPanel project={project} />
           <ScenarioWorkspace project={project} />
+          <LocalResearchReview project={project} />
           <RemoteResearchReview project={project} />
           <AdversarialReviewWorkspace project={project} />
           <PluginWorkspace project={project} />

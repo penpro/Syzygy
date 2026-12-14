@@ -865,6 +865,23 @@ stays visible-but-disabled with honest copy when the engine is off, and exposes 
 Open follow-ups: a local route for the draft-review/discussion surface (today remote-only), and
 remote adapters for the suggestion task behind the same contract.
 
+## 2026-12-14 — the Local perspective closes the review gap
+
+The draft-review surface no longer requires an API key. `localResearchTask.ts` is the bundled-engine
+review contract (fingerprinted frozen draft snapshot, injection-resistant instruction, bounded
+cancellable run), and `LocalResearchReview.tsx` is the **Local perspective** panel above the Remote
+perspective — same question, same transient-until-shared discipline, no account. Sharing writes an
+immutable archive through `localReviewHistory.ts`, a sibling of the provider-review domain under its
+own `local-review:v1:` namespace: the provider schema fixes the four remote provider IDs, and a new
+provider there would have broken older peers' fail-closed history inspection, so local archives get
+their own strictly parsed, hash-chained, conflict-surfacing, revision-guarded domain that old builds
+simply never read. Research-state inspection aggregates the new domain's counts and issues
+(bodies omitted). The verified Remote perspective surface is untouched. Local archives are saved
+without device attestation in this version — extending the closed Rust attestation event-kind list
+remains one shared follow-up with source events — and the suggestion-task remote adapters stay open.
+
+
+
 ## Current completion snapshot
 
 The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are

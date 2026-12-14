@@ -548,6 +548,19 @@ selected winner; malformed history disables new shares. After commit, show pendi
 registered-device signature, or explicit unsigned status, while stating that an installation key is
 not a person or organization and signing failure did not discard the archive.
 
+The **Local perspective** sits above the Remote perspective and runs the same draft-review question
+on the bundled local model with no account or key. Copy stays local-first: the run itself says the
+question and draft "stay on this computer", while **Share full review with project** must say the
+archive enters collaborative project history and syncs with the project's transport — sharing is
+the explicit act that lets a local review leave the machine. The control never hides itself: when
+local AI is off or no text model is loaded it stays visible, disabled, and names the alternative
+(Remote perspective, manual review). Results are labeled `local · <model> · <seconds>s on this
+computer` and keep the transient-review line; cancellation says nothing was produced. Shared local
+archives show the immutable hash, source revision, installation-provided author, and must state
+plainly that they are saved **without device attestation in this version** — never implying
+signature parity with provider archives. Integrity failures and same-run conflicts stay visible and
+disable new shares, exactly like the provider history.
+
 The **Adversarial review** surface is a distinct, optional workflow below the single-provider
 perspective. It lets the researcher select 1–200 exact non-empty draft blocks, configure two to
 eight independent perspectives plus a blinded judge and compute-matched baseline, and see the exact

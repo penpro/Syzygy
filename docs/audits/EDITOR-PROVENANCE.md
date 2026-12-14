@@ -116,6 +116,9 @@
 | `frontend/src/workspace/suggestionGeneration.ts` | Penumbra original | Bounded local suggestion-generation request/output contract with exact draft-fingerprint and project-identity commit guards |
 | `frontend/src/workspace/suggestionGenerationRuntime.ts` | Penumbra original | Local llama.cpp adapter for suggestion generation: single-statement prompt discipline, fence stripping, bounded completion budget |
 | `frontend/src/workspace/SuggestionGenerateControl.tsx` | Penumbra original | Toolbar control that runs the local suggestion task with cancellation and honest unavailable/error states |
+| `frontend/src/workspace/localResearchTask.ts` | Penumbra original | Bounded local draft-review contract: fingerprinted frozen draft snapshot, injection-resistant prompt, bounded run on the bundled engine |
+| `frontend/src/workspace/localReviewHistory.ts` | Penumbra original | Immutable shared local-review archives under their own namespace with canonical hashes, strict fail-closed parsing, conflict detection, and revision-guarded saves |
+| `frontend/src/workspace/LocalResearchReview.tsx` | Penumbra original | Local perspective panel: bundled-model draft review with cancellation, honest unavailable states, and shared archive history |
 | `frontend/src/workspace/nodes/SuggestionNode.tsx` | Penumbra original | Stable-ID-only live suggestion preview with explicit accept/reject, missing-target, decided, and conflict states |
 | `frontend/src/workspace/ScenarioReferenceContext.tsx` | Penumbra original | Live project-Y.Doc scenario projection used by the editor toolbar and rename-safe reference rendering |
 | `frontend/src/workspace/ResearchEditor.tsx` | Penumbra original | Original Syzygy editor composition, formatting toolbar, and local provider wiring |

@@ -843,8 +843,9 @@ Y.Doc, and round-tripped by the automation inline parser beside `[scenario:…]`
 inspection adds body-free source counts/metadata (locators and notes stay out). Verified in the dev
 app end-to-end: add → cite → archive (chip flips archived, toolbar select empties) → restore → edit
 (live title propagation to chip and toolbar) → reload (registry and chip persist through IndexedDB
-reopen). Open follow-up: packaged two-install interaction (the source-event attestation resolver
-and the per-source citation counts both landed 2026-12-14, below).
+reopen). Every follow-up in this lane is now closed: the source-event attestation resolver and the
+per-source citation counts landed 2026-12-14, and the packaged two-install interaction passed
+physically on 2026-12-15 (both below).
 
 ## 2026-12-14 — local-AI suggestion task (first workspace-AI increment on the bundled model)
 
@@ -925,6 +926,25 @@ source's count plainly (`cited <n>× in the draft` / `not cited in the draft`); 
 is mounted the count is unknown and omitted rather than rendered as a false zero. This closes the
 per-source-count follow-up from the sources increment; packaged two-install interaction remains the
 one open item in that lane.
+
+## 2026-12-15 — packaged two-install sources interaction verified on signed 0.1.29
+
+Release 0.1.29 was cut for this gate and both physical installations took it through the product's
+own disclosed in-app updater (manual check → signed download → self-relaunch), re-proving the
+release channel from 0.1.28 on real hardware. The decisive run
+(`docs/audits/runs/PACKAGED-UI-WAVE15-SOURCES-2026-12-15.json`, nine checks, all passed) drove the
+primary packaged UI with real CDP pointer and keyboard events and reached the second machine only
+through the encrypted LAN MCP control plane, with the live shared Drive proof project carrying
+convergence: a typed-and-clicked source add listed the source with the honest `not cited in the
+draft` count and an explicit attribution status (unsigned on this unregistered-device project —
+`signing-or-registration-unavailable` — reported plainly, history unchanged); the record converged
+to the second installation with the exact id, title, and current event; a pointer toolbar citation
+flipped the live count to `cited 1×` and serialized the exact `[source:<id>]` marker; the second
+installation appended its own citation through the revision-guarded document write and the primary
+panel's live count rose to `cited 2×` from a remote edit; and a pointer archive converged back as
+a recoverable archived record with both events intact. This closes the sources lane's last open
+follow-up. Registering installation devices in shared projects so source attestations can sign
+(rather than fail closed) remains general attestation-lane hardening, not a sources gap.
 
 
 

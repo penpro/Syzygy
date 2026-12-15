@@ -489,7 +489,12 @@ create/edit/archive/restore commits, `SourcesPanel.tsx` re-reads the exact retai
 publishes best-effort registered-device attestation through `researchEventAttribution.ts`
 (`source` event kind, length-prefixed `<len>:<sourceId><eventId>` locator, canonical versioned
 JSON hash from `researchSourceModel.ts`); the panel states signed or unsigned plainly and failure
-never rolls back the source history. Packaged two-install interaction is not claimed.
+never rolls back the source history. Packaged two-install interaction passed physically on
+2026-12-15 on the signed 0.1.29 installs: a pointer/keyboard source add and toolbar citation on
+the primary converged to the second machine with the exact id and current event, the second
+installation's own guarded `[source:<id>]` citation raised the primary panel's live count to
+`cited 2×`, and a pointer archive converged back as a recoverable record with intact history
+(`docs/audits/runs/PACKAGED-UI-WAVE15-SOURCES-2026-12-15.json`).
 
 `scenarioResponseModel.ts` stores response revisions in its own versioned, peer-namespaced section
 of the shared discussions map, so existing Drive archives and Yjs transport carry them without a

@@ -1,0 +1,23 @@
+{
+  "runDate": "2026-12-15T09:05:55.855Z",
+  "runId": "56w8zilk",
+  "mode": "packaged-ui-wave15-two-install-sources",
+  "environment": "Two physical Windows machines on the signed 0.1.29 installs, both updated in-app through the product updater. Primary packaged UI driven with real CDP pointer/keyboard events over the loopback WebView2 debugger; the second installation reached only through the encrypted LAN MCP control plane; convergence carried by the live shared Drive proof project.",
+  "checks": {
+    "both installations report version 0.1.29": true,
+    "pointer-and-keyboard source add lists the source with the honest uncited count": true,
+    "source add reports device attribution in the product UI": true,
+    "source record converged to the second installation with the exact id, title, and current event": true,
+    "toolbar pointer citation flips the live count to cited 1x": true,
+    "primary document serializes the exact semantic citation marker": true,
+    "citation converged to the second installation": true,
+    "second installation citation raises the primary live count to cited 2x": true,
+    "pointer archive converged to the second installation as a recoverable archived record with intact history": true
+  },
+  "passed": true,
+  "primaryVersion": "0.1.29",
+  "secondaryVersion": "0.1.29",
+  "addAttribution": "Source change saved without a device signature (signing-or-registration-unavailable). The shared source history is unchanged.",
+  "addAttributionSigned": false,
+  "sourceId": "5f4553b2-c6fa-4fc5-8ec9-00342600ec09"
+}

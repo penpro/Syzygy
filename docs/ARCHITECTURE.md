@@ -235,8 +235,10 @@ That distinction is disclosed in the UI and audited in `docs/audits/DECISIONS/AD
   requires the signer key to be an unconflicted project registration for the participant claim, and
   requires the claim participant to equal the retained event author. It then publishes best-effort
   attribution. Failure remains explicitly unsigned and never rolls back or disguises the research
-  mutation. The generic ledger recognizes ten event kinds; scenario lifecycle edits, turns, votes,
-  annotations, labels, and policy versions currently have production resolvers. Scenario edits,
+  mutation. The generic ledger recognizes fourteen event kinds (the Rust signer's closed list in
+  `collaboration_identity.rs` matches it exactly, now including `local-review` and `source`);
+  scenario lifecycle edits, turns, votes, annotations, labels, policy versions, reviews, local
+  review archives, and source events have production resolvers. Scenario edits,
   turn revisions, and label lifecycle/assignment records use distinct length-prefixed attestation
   locators so maximum valid scenario/turn/label/event IDs remain unambiguous without changing their
   existing Yjs schemas.
@@ -479,8 +481,12 @@ exact-current-event guards, 50-item paging, and integrity gating that disables w
 only the typed citation and never fetches a locator. `nodes/SourceReferenceNode.tsx` is the inline
 citation chip: it persists only the stable source ID, projects title/missing/archived state live
 through `SourceReferenceContext.tsx`, and its semantic/automation form `[source:<stable-id>]`
-round-trips through the inline parser beside scenario references. Source events have no attestation
-resolver yet, and packaged two-install interaction is not claimed.
+round-trips through the inline parser beside scenario references. After each source
+create/edit/archive/restore commits, `SourcesPanel.tsx` re-reads the exact retained event and
+publishes best-effort registered-device attestation through `researchEventAttribution.ts`
+(`source` event kind, length-prefixed `<len>:<sourceId><eventId>` locator, canonical versioned
+JSON hash from `researchSourceModel.ts`); the panel states signed or unsigned plainly and failure
+never rolls back the source history. Packaged two-install interaction is not claimed.
 
 `scenarioResponseModel.ts` stores response revisions in its own versioned, peer-namespaced section
 of the shared discussions map, so existing Drive archives and Yjs transport carry them without a
@@ -543,10 +549,12 @@ older builds filter by prefix and never parse local archives, so their provider-
 stays healthy. The local domain mirrors the provider archive discipline: canonical-JSON SHA-256
 record hashes, exact fail-closed parsing, per-archive and total byte bounds, run-identity conflict
 surfacing, and a research-revision guard that makes a stale save a zero-write failure. Local
-archives carry model and timing provenance but no provider run record, and are saved without
-device attestation in this version (the attestation event-kind list is closed; extending it is the
-same follow-up as for source events). `LocalResearchReview.tsx` is the Local perspective panel
-above the Remote perspective; the verified remote review surface is unchanged.
+archives carry model and timing provenance but no provider run record. After the archive commits,
+the panel publishes the same best-effort registered-device attestation as provider archives
+(`local-review` event kind, `archive:<runId>` locator, canonical-JSON base64url event hash over the
+verified archive); signing failure leaves the archive committed and explicitly unsigned.
+`LocalResearchReview.tsx` is the Local perspective panel above the Remote perspective; the verified
+remote review surface is unchanged.
 
 `heuristicsModel.ts` is the first non-editor shared research domain service. Each heuristic is a
 nested Y.Map so concurrent edits to different fields merge instead of replacing an opaque object;

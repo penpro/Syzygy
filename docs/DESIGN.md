@@ -152,7 +152,10 @@ Sources are first-class shared references. The **Sources** panel records bounded
 and never fetches a locator. Citing from the toolbar inserts a stable-ID chip that projects the
 live source title and shows explicit missing and archived states. Archiving is reversible, keeps
 the full event history, and removes the source from the cite control without disturbing existing
-chips; copy never describes archiving as deletion.
+chips; copy never describes archiving as deletion. Each committed source change reports its
+device-attribution outcome in a status line: a shortened registered-device key described as an
+installation key, not a person, or an explicit unsigned reason that confirms the shared source
+history is unchanged.
 
 Portable project movement is available from both the empty workspace and an open project. **Export
 offline copy** stays disabled until the live collaboration document is ready; **Import offline
@@ -556,10 +559,12 @@ the explicit act that lets a local review leave the machine. The control never h
 local AI is off or no text model is loaded it stays visible, disabled, and names the alternative
 (Remote perspective, manual review). Results are labeled `local · <model> · <seconds>s on this
 computer` and keep the transient-review line; cancellation says nothing was produced. Shared local
-archives show the immutable hash, source revision, installation-provided author, and must state
-plainly that they are saved **without device attestation in this version** — never implying
-signature parity with provider archives. Integrity failures and same-run conflicts stay visible and
-disable new shares, exactly like the provider history.
+archives show the immutable hash, source revision, and installation-provided author. After a share
+commits, the panel reports the device-attribution outcome exactly like the provider panel: a
+shortened registered-device signature, or an explicit unsigned status with its reason — always
+stating that an installation key is not a person or organization and that signing failure did not
+discard the archive. Integrity failures and same-run conflicts stay visible and disable new shares,
+exactly like the provider history.
 
 The **Adversarial review** surface is a distinct, optional workflow below the single-provider
 perspective. It lets the researcher select 1–200 exact non-empty draft blocks, configure two to

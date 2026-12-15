@@ -110,6 +110,13 @@ async function sha256Hex(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
+async function sha256Base64Url(value: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(value)))
+  let binary = ''
+  for (const byte of digest) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+}
+
 function strictRequest(value: unknown): value is LocalReviewRequest {
   if (!isRecord(value) || !exactKeys(value, [
     'schemaVersion', 'runId', 'taskType', 'providerId', 'model', 'question',
@@ -274,6 +281,16 @@ export async function readLocalReviewArchive(
   }
   if (!matches.length || new Set(matches.map(({ recordSha256 }) => recordSha256)).size !== 1) return null
   return [...matches].sort(compareArchives)[0]
+}
+
+export function localReviewArchiveAttestationEventId(archive: LocalReviewArchive): string {
+  return `archive:${archive.runId}`
+}
+
+export async function localReviewArchiveEventSha256(archive: LocalReviewArchive): Promise<string> {
+  const parsed = await parseArchive(archive)
+  if (!parsed) throw new Error('Local review archive is invalid')
+  return sha256Base64Url(canonicalJson(parsed))
 }
 
 export async function saveLocalReview(

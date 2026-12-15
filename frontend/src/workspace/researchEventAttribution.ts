@@ -19,6 +19,17 @@ import {
   readProviderReviewArchive,
   type ProviderReviewArchive,
 } from './providerReviewHistory'
+import {
+  localReviewArchiveAttestationEventId,
+  localReviewArchiveEventSha256,
+  readLocalReviewArchive,
+  type LocalReviewArchive,
+} from './localReviewHistory'
+import {
+  readResearchSourceEvent,
+  researchSourceEventSha256,
+  type ResearchSourceEvent,
+} from './researchSourceModel'
 import { getProjectSharedTypes } from './projectModel'
 import {
   createProjectResearchEventAttestation,
@@ -211,6 +222,10 @@ function parseProviderReviewAttestationEventId(value: string): string | null {
 
 export function suggestionAttestationEventId(event: SuggestionEvent): string {
   return `${event.suggestionId.length}:${event.suggestionId}${event.eventId}`
+}
+
+export function researchSourceAttestationEventId(event: ResearchSourceEvent): string {
+  return `${event.sourceId.length}:${event.sourceId}${event.eventId}`
 }
 
 export function pluginReviewAttestationEventId(event: PluginReviewEvent): string {
@@ -432,6 +447,7 @@ export function researchEventAttestationResolver(
       eventKind !== 'scenario-turn' && eventKind !== 'adversarial-review' &&
       eventKind !== 'provider-review' &&
       eventKind !== 'plugin-review' &&
+      eventKind !== 'local-review' && eventKind !== 'source' &&
       eventKind !== 'suggestion' && eventKind !== 'heuristic' && eventKind !== 'scenario-rerun') return null
     const cacheKey = `${eventKind}:${attestationEventId}`
     const cached = cache.get(cacheKey)
@@ -535,6 +551,25 @@ export function researchEventAttestationResolver(
           participantId: archive.createdBy.participantId,
         } : null
       }
+      if (eventKind === 'local-review') {
+        const runId = parseProviderReviewAttestationEventId(attestationEventId)
+        if (!runId) return null
+        const archive = await readLocalReviewArchive(discussions, runId)
+        return archive ? {
+          eventSha256: await localReviewArchiveEventSha256(archive),
+          participantId: archive.createdBy.participantId,
+        } : null
+      }
+      if (eventKind === 'source') {
+        if (!settings) return null
+        const identity = parseScenarioAttestationEventId(attestationEventId)
+        if (!identity) return null
+        const event = readResearchSourceEvent(settings, identity.scenarioId, identity.eventId)
+        return event ? {
+          eventSha256: await researchSourceEventSha256(event),
+          participantId: event.authorId,
+        } : null
+      }
       if (eventKind === 'scenario') {
         if (!scenarios) return null
         const identity = parseScenarioEditAttestationEventId(attestationEventId)
@@ -604,7 +639,8 @@ async function attestResearchEvent(
   document: Y.Doc,
   projectId: string,
   eventKind: 'scenario' | 'scenario-vote' | 'scenario-annotation' | 'scenario-label' |
-    'policy-version' | 'scenario-turn' | 'adversarial-review' | 'provider-review' | 'plugin-review' | 'suggestion' | 'heuristic' | 'scenario-rerun',
+    'policy-version' | 'scenario-turn' | 'adversarial-review' | 'provider-review' | 'plugin-review' |
+    'local-review' | 'source' | 'suggestion' | 'heuristic' | 'scenario-rerun',
   eventId: string,
   participantId: string,
   eventHash: () => Promise<string>,
@@ -684,6 +720,42 @@ export async function attestProviderReviewArchiveEvent(
     providerReviewArchiveAttestationEventId(archive),
     archive.createdBy.participantId,
     () => providerReviewArchiveEventSha256(archive),
+    dependencies,
+  )
+}
+
+/** Best-effort device attribution after one immutable local review archive has committed. */
+export async function attestLocalReviewArchiveEvent(
+  document: Y.Doc,
+  projectId: string,
+  archive: LocalReviewArchive,
+  dependencies: ResearchEventAttributionDependencies = DEFAULT_DEPENDENCIES,
+): Promise<ResearchEventAttributionResult> {
+  return attestResearchEvent(
+    document,
+    projectId,
+    'local-review',
+    localReviewArchiveAttestationEventId(archive),
+    archive.createdBy.participantId,
+    () => localReviewArchiveEventSha256(archive),
+    dependencies,
+  )
+}
+
+/** Best-effort device attribution after one immutable source create/edit/archive/restore event commits. */
+export async function attestResearchSourceEvent(
+  document: Y.Doc,
+  projectId: string,
+  event: ResearchSourceEvent,
+  dependencies: ResearchEventAttributionDependencies = DEFAULT_DEPENDENCIES,
+): Promise<ResearchEventAttributionResult> {
+  return attestResearchEvent(
+    document,
+    projectId,
+    'source',
+    researchSourceAttestationEventId(event),
+    event.authorId,
+    () => researchSourceEventSha256(event),
     dependencies,
   )
 }

@@ -200,6 +200,43 @@ export function readResearchSource(settings: Y.Map<unknown>, sourceId: string): 
   }
 }
 
+export function readResearchSourceEvent(
+  settings: Y.Map<unknown>,
+  sourceId: string,
+  eventId: string,
+): ResearchSourceEvent | null {
+  const source = readResearchSource(settings, sourceId)
+  if (!source || !stableId(eventId)) return null
+  const event = source.events.find((candidate) => candidate.eventId === eventId)
+  return event ? { ...event } : null
+}
+
+/** Exact, versioned JSON envelope used for durable source-event hashes. */
+export function canonicalResearchSourceEvent(event: ResearchSourceEvent): string {
+  if (!validSourceEvent(event)) throw new Error('Research source event is invalid')
+  return JSON.stringify({
+    schemaVersion: event.schemaVersion,
+    eventId: event.eventId,
+    sourceId: event.sourceId,
+    action: event.action,
+    title: event.title,
+    kind: event.kind,
+    locator: event.locator,
+    note: event.note,
+    authorId: event.authorId,
+    timestamp: event.timestamp,
+    parentEventId: event.parentEventId,
+  })
+}
+
+export async function researchSourceEventSha256(event: ResearchSourceEvent): Promise<string> {
+  const bytes = new TextEncoder().encode(canonicalResearchSourceEvent(event))
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  let binary = ''
+  for (const byte of digest) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+}
+
 export function listResearchSources(settings: Y.Map<unknown>): ResearchSource[] {
   const ids = Array.from(new Set(prefixedEntries(settings).flatMap(([, value]) =>
     value instanceof Y.Map && stableId(value.get('sourceId')) ? [value.get('sourceId') as string] : [],

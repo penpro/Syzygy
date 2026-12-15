@@ -26,9 +26,12 @@ import {
   type ProjectResearchEventResolver,
 } from './projectResearchEventAttestation'
 import {
+  attestLocalReviewArchiveEvent,
   attestPolicyVersionEvent,
   attestPluginReviewEvent,
+  attestResearchSourceEvent,
   attestSuggestionEvent,
+  researchSourceAttestationEventId,
   attestHeuristicCheckResultEvent,
   attestHeuristicEditEvent,
   attestHeuristicExampleEvent,
@@ -85,6 +88,13 @@ import {
 } from './scenarioLabelModel'
 import { readScenarioVotes } from './scenarioVoteModel'
 import { createSuggestion, readSuggestionEvent, suggestionEventSha256 } from './suggestionModel'
+import { buildLocalReviewRequest } from './localResearchTask'
+import {
+  localReviewArchiveAttestationEventId,
+  localReviewArchiveEventSha256,
+  saveLocalReview,
+} from './localReviewHistory'
+import { createResearchSource, researchSourceEventSha256 } from './researchSourceModel'
 import { buildHeuristicCheckRequest, HEURISTIC_CHECK_CONTRACT_VERSION } from './heuristicCheck'
 import { commitHeuristicCheckResult } from './heuristicCheckResultModel'
 import { createHeuristicExample } from './heuristicExampleModel'
@@ -475,6 +485,118 @@ describe('project research event attestations', () => {
     expect(readSuggestionEvent(discussions, suggestion.id, suggestion.proposal.eventId)).toEqual(
       suggestion.proposal,
     )
+  })
+
+  it('signs an exact shared local review archive and rejects a cross-author proof', async () => {
+    const signer = await identity(participantA)
+    const other = await identity(participantB)
+    const document = createProjectDocument(manifest)
+    const { discussions, settings, versions, scenarios } = getProjectSharedTypes(document)
+    const request = await buildLocalReviewRequest({
+      model: 'gemma-3-4b-it',
+      question: 'What is unsupported in this draft?',
+      runId: 'local-review-run-signed',
+      draft: {
+        projectId,
+        documentId: manifest.documentId,
+        projectTitle: 'Attested draft',
+        revision: 'lexical-live-1-1-00000000',
+        text: 'Every denial names the specific eligibility rule that was not met.',
+      },
+    })
+    const archive = await saveLocalReview(document, {
+      expectedResearchRevision: projectStateFingerprint(document),
+      projectId,
+      documentId: manifest.documentId,
+      sourceDocumentRevision: 'lexical-live-1-1-00000000',
+      request,
+      result: {
+        schemaVersion: 1,
+        runId: 'local-review-run-signed',
+        providerId: 'local',
+        model: 'gemma-3-4b-it',
+        text: 'The draft assumes a reviewer pool exists but never establishes one.',
+        startedAt: 10,
+        durationMs: 1_234,
+      },
+      participantId: participantA,
+      displayName: 'Alice',
+      createdAt: 100,
+    })
+    const eventId = localReviewArchiveAttestationEventId(archive)
+    expect(eventId).toBe('archive:local-review-run-signed')
+    const signed = await attestLocalReviewArchiveEvent(document, projectId, archive, {
+      inspectDirectory: async () => directory([signer, other]),
+      create: (id, participantId, kind, retainedId, hash) => createProjectResearchEventAttestation(
+        id, participantId, kind, retainedId, hash, dependencies(signer, nonceA),
+      ),
+    })
+    expect(signed).toEqual(expect.objectContaining({
+      status: 'signed-device', eventKind: 'local-review', eventId, attestationCount: 1,
+    }))
+
+    const resolve = researchEventAttestationResolver(discussions, settings, versions, scenarios)
+    await expect(resolve('local-review', eventId)).resolves.toEqual({
+      eventSha256: await localReviewArchiveEventSha256(archive),
+      participantId: participantA,
+    })
+    const forged = await make(
+      other, 'local-review', eventId, await localReviewArchiveEventSha256(archive), nonceB,
+    )
+    await expect(publishProjectResearchEventAttestation(
+      settings, projectId, directory([signer, other]), resolve, forged,
+    )).rejects.toThrow('proof is invalid')
+  })
+
+  it('signs an exact retained source event and fails closed when the event is tampered', async () => {
+    const signer = await identity(participantA)
+    const document = createProjectDocument(manifest)
+    const { discussions, settings, versions, scenarios } = getProjectSharedTypes(document)
+    const source = createResearchSource(settings, {
+      sourceId: 'source-signed',
+      eventId: 'source-event-signed',
+      title: 'Appeals statute',
+      kind: 'publication',
+      locator: 'doi:10.1000/appeals',
+      note: 'Primary authority',
+      authorId: participantA,
+      timestamp: 1,
+    })
+    const event = source.events[0]
+    const eventId = researchSourceAttestationEventId(event)
+    const signed = await attestResearchSourceEvent(document, projectId, event, {
+      inspectDirectory: async () => directory([signer]),
+      create: (id, participantId, kind, retainedId, hash) => createProjectResearchEventAttestation(
+        id, participantId, kind, retainedId, hash, dependencies(signer, nonceC),
+      ),
+    })
+    expect(signed).toEqual(expect.objectContaining({
+      status: 'signed-device', eventKind: 'source', eventId, attestationCount: 1,
+    }))
+    const resolve = researchEventAttestationResolver(discussions, settings, versions, scenarios)
+    await expect(resolve('source', eventId)).resolves.toEqual({
+      eventSha256: await researchSourceEventSha256(event),
+      participantId: participantA,
+    })
+
+    const bucket = Array.from(settings.entries()).find(([key]) =>
+      key.startsWith('research-sources:v1:'),
+    )?.[1]
+    if (!(bucket instanceof Y.Map)) throw new Error('Source bucket fixture missing')
+    const events = bucket.get('events')
+    if (!(events instanceof Y.Map)) throw new Error('Source event fixture missing')
+    const storedEntry = Array.from(events.entries()).find(([, value]) =>
+      typeof value === 'object' && value !== null &&
+      (value as { eventId?: unknown }).eventId === event.eventId,
+    )
+    if (!storedEntry) throw new Error('Source event fixture missing')
+    events.set(storedEntry[0], { ...event, title: 'Changed retained source title' })
+    await expect(inspectProjectResearchEventAttestations(
+      settings,
+      projectId,
+      directory([signer]),
+      researchEventAttestationResolver(discussions, settings, versions, scenarios),
+    )).resolves.toEqual(expect.objectContaining({ healthy: false, invalidRecords: 1 }))
   })
 
   it('signs, publishes, reopens, and inspects two event domains without proof bodies', async () => {

@@ -8,6 +8,8 @@ import {
 import {
   inspectLocalReviewHistory,
   LOCAL_REVIEW_PREFIX,
+  localReviewArchiveAttestationEventId,
+  localReviewArchiveEventSha256,
   readLocalReviewArchive,
   saveLocalReview,
   type SaveLocalReviewInput,
@@ -100,6 +102,18 @@ describe('shared local review archives', () => {
     const inspection = await inspectLocalReviewHistory(discussions)
     expect(inspection.archiveCount).toBe(1)
     expect(inspection.healthy).toBe(true)
+  })
+
+  it('derives a stable attestation identity and hash, and refuses a tampered archive', async () => {
+    const document = createProjectDocument(manifest)
+    const archive = await saveLocalReview(document, await saveInput(document, 'run-attest'))
+    expect(localReviewArchiveAttestationEventId(archive)).toBe('archive:run-attest')
+    const first = await localReviewArchiveEventSha256(archive)
+    expect(first).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    await expect(localReviewArchiveEventSha256(structuredClone(archive))).resolves.toBe(first)
+    const tampered = structuredClone(archive)
+    tampered.result.text = 'Replaced after hashing.'
+    await expect(localReviewArchiveEventSha256(tampered)).rejects.toThrow('Local review archive is invalid')
   })
 
   it('fails closed on tampered records and surfaces run identity conflicts', async () => {

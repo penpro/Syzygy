@@ -17,6 +17,10 @@ import {
   type LocalReviewHistoryInspection,
 } from './localReviewHistory'
 import { getProjectSharedTypes, projectStateFingerprint } from './projectModel'
+import {
+  attestLocalReviewArchiveEvent,
+  type ResearchEventAttributionResult,
+} from './researchEventAttribution'
 import type { ResearchProjectManifest } from './schema'
 import { subscribeAutomationProjectDocument } from './workspaceAutomationRegistry'
 
@@ -114,7 +118,7 @@ export function LocalReviewHistoryView({
         Immutable archive {selectedArchive.recordSha256.slice(0, 12)}… · source revision {selectedArchive.sourceDocumentRevision}
       </div>
       <div className="remote-review-retention mono">
-        Installation-provided author {selectedArchive.createdBy.displayName} · not authenticated human identity · saved without device attestation in this version
+        Installation-provided author {selectedArchive.createdBy.displayName} · not authenticated human identity
       </div>
     </article>}
   </section>
@@ -139,6 +143,7 @@ export function LocalResearchReview({ project }: { project: ResearchProjectManif
   const [selectedArchive, setSelectedArchive] = useState<LocalReviewArchive | null>(null)
   const [archiveBusy, setArchiveBusy] = useState(false)
   const [savedRunId, setSavedRunId] = useState<string | null>(null)
+  const [archiveAttribution, setArchiveAttribution] = useState<ResearchEventAttributionResult | null>(null)
   const active = useRef<AbortController | null>(null)
   const archiveOperation = useRef(0)
   const localAvailable = settings.localAiEnabled && Boolean(loadedModel)
@@ -151,6 +156,7 @@ export function LocalResearchReview({ project }: { project: ResearchProjectManif
     setSelectedRunId(null)
     setSelectedArchive(null)
     setSavedRunId(null)
+    setArchiveAttribution(null)
   }, [project.id])
 
   useEffect(() => {
@@ -267,6 +273,7 @@ export function LocalResearchReview({ project }: { project: ResearchProjectManif
     }
     const operation = ++archiveOperation.current
     setArchiveBusy(true)
+    setArchiveAttribution(null)
     setMessage('Saving the full local review to shared project history…')
     try {
       const archive = await saveLocalReview(document, {
@@ -284,7 +291,13 @@ export function LocalResearchReview({ project }: { project: ResearchProjectManif
       setSavedRunId(archive.runId)
       setSelectedRunId(archive.runId)
       setSelectedArchive(archive)
-      setMessage('Full question, frozen draft excerpt, response, and run timing were added to shared project history. The draft was not changed.')
+      setMessage('Full question, frozen draft excerpt, response, and run timing were added to shared project history. The draft was not changed. Saving device attribution…')
+      const attribution = await attestLocalReviewArchiveEvent(document, project.id, archive)
+      if (operation !== archiveOperation.current) return
+      setArchiveAttribution(attribution)
+      setMessage(attribution.status === 'signed-device'
+        ? 'Shared local review saved with an exact registered-device signature. The signature identifies an installation key, not a person or organization.'
+        : `Shared local review saved without a device signature (${attribution.reason}). The archive remains committed and the draft was not changed.`)
     } catch (error) {
       if (operation === archiveOperation.current) {
         setMessage(error instanceof Error ? error.message : 'Could not share the local review')
@@ -325,13 +338,19 @@ export function LocalResearchReview({ project }: { project: ResearchProjectManif
               disabled={archiveBusy || !document || !history.healthy || savedRunId === request.runId}
               onClick={() => void shareReview()}
             >
-              {archiveBusy ? 'Sharing…' : savedRunId === request.runId ? 'Shared with project' : 'Share full review with project'}
+              {archiveBusy ? 'Sharing and checking signature…' : savedRunId === request.runId ? 'Shared with project' : 'Share full review with project'}
             </button>
           </div>
           <p>
             Sharing writes the full question, frozen draft excerpt, response, and run timing to collaborative
             project history, which syncs with this project's transport. It never changes the policy draft.
           </p>
+          {archiveAttribution?.status === 'signed-device' && <div className="remote-review-retention mono">
+            Exact archive signed by registered device key · {archiveAttribution.keyId.replace('ed25519-sha256:', '').slice(0, 12)}…
+          </div>}
+          {archiveAttribution?.status === 'unsigned' && <div className="remote-review-retention mono">
+            Archive retained without device signature · {archiveAttribution.reason}
+          </div>}
         </div>
       )}
       <LocalReviewHistoryView

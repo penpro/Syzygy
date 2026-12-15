@@ -31,6 +31,8 @@ const EVENT_KINDS: readonly ProjectResearchEventKind[] = [
   'plugin-review',
   'heuristic',
   'scenario-rerun',
+  'local-review',
+  'source',
 ]
 
 export interface ProjectResearchEventAttestationRecord {

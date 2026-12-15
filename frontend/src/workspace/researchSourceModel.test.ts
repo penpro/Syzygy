@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
 import { applyProjectUpdate, createProjectDocument, encodeProjectState, getProjectSharedTypes } from './projectModel'
 import {
-  createResearchSource, editResearchSource, inspectResearchSources, listResearchSources,
-  readResearchSource, setResearchSourceArchived,
+  canonicalResearchSourceEvent, createResearchSource, editResearchSource, inspectResearchSources,
+  listResearchSources, readResearchSource, readResearchSourceEvent, researchSourceEventSha256,
+  setResearchSourceArchived,
 } from './researchSourceModel'
 import { createProjectManifest } from './schema'
 
@@ -25,6 +26,24 @@ const permutations = (updates: Uint8Array[]) => Array.from({ length: 40 }, (_, s
 })
 
 describe('collaborative research sources', () => {
+  it('reads back exact retained events and hashes them deterministically', async () => {
+    const doc = createProjectDocument(manifest)
+    const created = createResearchSource(shared(doc).settings, {
+      sourceId: 'hash-source', eventId: 'hash-create', title: 'Hashed source', kind: 'web',
+      locator: 'https://example.org', note: 'Hash fixture', authorId: 'alice', timestamp: 7,
+    })
+    const event = readResearchSourceEvent(shared(doc).settings, 'hash-source', 'hash-create')
+    expect(event).toEqual(created.events[0])
+    expect(readResearchSourceEvent(shared(doc).settings, 'hash-source', 'missing-event')).toBeNull()
+    expect(readResearchSourceEvent(shared(doc).settings, 'missing-source', 'hash-create')).toBeNull()
+    if (!event) throw new Error('Source event fixture missing')
+    const first = await researchSourceEventSha256(event)
+    expect(first).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    await expect(researchSourceEventSha256({ ...event })).resolves.toBe(first)
+    await expect(researchSourceEventSha256({ ...event, title: 'Changed' })).resolves.not.toBe(first)
+    expect(() => canonicalResearchSourceEvent({ ...event, authorId: '' })).toThrow('Research source event is invalid')
+  })
+
   it('creates, edits, archives, and restores a source with immutable history', () => {
     const doc = createProjectDocument(manifest)
     const created = createResearchSource(shared(doc).settings, {

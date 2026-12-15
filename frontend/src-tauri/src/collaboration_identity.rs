@@ -533,6 +533,8 @@ fn research_event_kind(value: &str) -> bool {
             | "plugin-review"
             | "heuristic"
             | "scenario-rerun"
+            | "local-review"
+            | "source"
     )
 }
 
@@ -1420,6 +1422,14 @@ mod tests {
         let mut provider_review = research_event_claim();
         provider_review.event_kind = "provider-review".into();
         assert_eq!(validate_research_event_claim(&provider_review), Ok(()));
+
+        let mut local_review = research_event_claim();
+        local_review.event_kind = "local-review".into();
+        assert_eq!(validate_research_event_claim(&local_review), Ok(()));
+
+        let mut source = research_event_claim();
+        source.event_kind = "source".into();
+        assert_eq!(validate_research_event_claim(&source), Ok(()));
 
         let mut maximum_locator = research_event_claim();
         maximum_locator.event_id = "x".repeat(1024);

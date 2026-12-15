@@ -843,8 +843,8 @@ Y.Doc, and round-tripped by the automation inline parser beside `[scenario:…]`
 inspection adds body-free source counts/metadata (locators and notes stay out). Verified in the dev
 app end-to-end: add → cite → archive (chip flips archived, toolbar select empties) → restore → edit
 (live title propagation to chip and toolbar) → reload (registry and chip persist through IndexedDB
-reopen). Open follow-ups: per-source citation counts in the panel, a research-event attestation
-resolver for source events, and packaged two-install interaction.
+reopen). Open follow-ups: per-source citation counts in the panel and packaged two-install
+interaction (the source-event attestation resolver landed 2026-12-14, below).
 
 ## 2026-12-14 — local-AI suggestion task (first workspace-AI increment on the bundled model)
 
@@ -876,9 +876,25 @@ own `local-review:v1:` namespace: the provider schema fixes the four remote prov
 provider there would have broken older peers' fail-closed history inspection, so local archives get
 their own strictly parsed, hash-chained, conflict-surfacing, revision-guarded domain that old builds
 simply never read. Research-state inspection aggregates the new domain's counts and issues
-(bodies omitted). The verified Remote perspective surface is untouched. Local archives are saved
-without device attestation in this version — extending the closed Rust attestation event-kind list
-remains one shared follow-up with source events — and the suggestion-task remote adapters stay open.
+(bodies omitted). The verified Remote perspective surface is untouched. Local archives were saved
+without device attestation in this increment — extending the closed Rust attestation event-kind list
+was one shared follow-up with source events (closed later the same day, below) — and the
+suggestion-task remote adapters stay open.
+
+## 2026-12-14 — local-review and source events gain device attestation
+
+The closed Rust event-kind list in `collaboration_identity.rs` now accepts `local-review` and
+`source`, closing the shared follow-up from the Local perspective and sources increments. The whole
+chain is wired, not just the signer: the TS kind union and the attestation ledger's `EVENT_KINDS`
+match the Rust list, `localReviewHistory.ts` exposes the `archive:<runId>` attestation locator and a
+canonical-JSON base64url event hash over the verified archive, `researchSourceModel.ts` exposes
+exact retained-event readback and a versioned canonical event hash, and
+`researchEventAttribution.ts` resolves both kinds (local-review archives from discussions, source
+events from settings) so research-state inspection verifies their attestations like every other
+kind. The Local perspective attests after each share and reports the signed/unsigned outcome with
+the same honest copy as the provider panel; the Sources panel attests after each
+create/edit/archive/restore and states the outcome in a status line. Attribution failure never
+rolls back an archive or a source event. Remaining in this lane: suggestion-task remote adapters.
 
 
 

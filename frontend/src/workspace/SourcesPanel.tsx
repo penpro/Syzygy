@@ -1,14 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { now, uid } from '../util'
 import { useStore } from '../store'
 import { useProjectDocRevision } from './docRevision'
 import { getProjectSharedTypes } from './projectModel'
+import { attestResearchSourceEvent } from './researchEventAttribution'
 import {
   RESEARCH_SOURCE_KINDS,
   createResearchSource,
   editResearchSource,
   inspectResearchSources,
   listResearchSources,
+  readResearchSourceEvent,
   setResearchSourceArchived,
   type ResearchSource,
   type ResearchSourceKind,
@@ -45,6 +47,8 @@ export function SourcesPanel({ project }: { project: ResearchProjectManifest }) 
   const [limit, setLimit] = useState(SOURCES_PAGE_SIZE)
   const [showArchived, setShowArchived] = useState(false)
   const [error, setError] = useState('')
+  const [attribution, setAttribution] = useState('')
+  const attestOperation = useRef(0)
 
   useEffect(() => {
     setDraft(emptyDraft())
@@ -52,6 +56,8 @@ export function SourcesPanel({ project }: { project: ResearchProjectManifest }) 
     setLimit(SOURCES_PAGE_SIZE)
     setShowArchived(false)
     setError('')
+    setAttribution('')
+    attestOperation.current += 1
   }, [project.id])
 
   if (!doc) {
@@ -88,14 +94,38 @@ export function SourcesPanel({ project }: { project: ResearchProjectManifest }) 
     }
   }
 
+  /** Best-effort device attribution after the source event has committed; failure never rolls back. */
+  const attestChange = (sourceId: string, eventId: string) => {
+    const operation = ++attestOperation.current
+    const event = readResearchSourceEvent(settings, sourceId, eventId)
+    if (!event) {
+      setAttribution('Source change saved, but it could not be re-read for device attribution.')
+      return
+    }
+    setAttribution('Source change saved. Saving device attribution…')
+    void attestResearchSourceEvent(doc, project.id, event).then((result) => {
+      if (operation !== attestOperation.current) return
+      setAttribution(result.status === 'signed-device'
+        ? `Source change signed by registered device key ${result.keyId.replace('ed25519-sha256:', '').slice(0, 12)}… — an installation key, not a person.`
+        : `Source change saved without a device signature (${result.reason}). The shared source history is unchanged.`)
+    }).catch(() => {
+      if (operation === attestOperation.current) {
+        setAttribution('Source change saved without a device signature. The shared source history is unchanged.')
+      }
+    })
+  }
+
   const addSource = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     run(() => {
+      const sourceId = uid()
+      const eventId = uid()
       createResearchSource(settings, {
-        sourceId: uid(), eventId: uid(), title: draft.title.trim(), kind: draft.kind,
+        sourceId, eventId, title: draft.title.trim(), kind: draft.kind,
         locator: draft.locator.trim(), note: draft.note.trim(), authorId: identity(), timestamp: now(),
       })
       setDraft(emptyDraft())
+      attestChange(sourceId, eventId)
     })
   }
 
@@ -110,22 +140,26 @@ export function SourcesPanel({ project }: { project: ResearchProjectManifest }) 
     event.preventDefault()
     if (!editingId) return
     run(() => {
+      const eventId = uid()
       editResearchSource(settings, {
-        sourceId: editingId, eventId: uid(), expectedCurrentEventId: editHead,
+        sourceId: editingId, eventId, expectedCurrentEventId: editHead,
         title: editDraft.title.trim(), kind: editDraft.kind, locator: editDraft.locator.trim(),
         note: editDraft.note.trim(), authorId: identity(), timestamp: now(),
       })
       setEditingId(null)
+      attestChange(editingId, eventId)
     })
   }
 
   const setArchived = (source: ResearchSource, archived: boolean) => {
     run(() => {
+      const eventId = uid()
       setResearchSourceArchived(settings, {
-        sourceId: source.id, eventId: uid(), expectedCurrentEventId: source.currentEventId,
+        sourceId: source.id, eventId, expectedCurrentEventId: source.currentEventId,
         archived, authorId: identity(), timestamp: now(),
       })
       if (editingId === source.id) setEditingId(null)
+      attestChange(source.id, eventId)
     })
   }
 
@@ -143,6 +177,7 @@ export function SourcesPanel({ project }: { project: ResearchProjectManifest }) 
         <p className="sources-error" role="alert">{inspection.issues.join(' ')}</p>
       )}
       {error && <p className="sources-error" role="alert">{error}</p>}
+      {attribution && <p className="scenario-identity-note mono" role="status">{attribution}</p>}
       <form className="sources-add" onSubmit={addSource} aria-label="Add a research source">
         <input
           aria-label="Source title"

@@ -78,7 +78,7 @@ describe('local review history view', () => {
     expect(markup).toContain('No local-model reviews have been shared with this project.')
   })
 
-  it('renders a verified archive with provenance and attestation honesty', () => {
+  it('renders a verified archive with provenance and authority honesty', () => {
     const markup = renderToStaticMarkup(<LocalReviewHistoryView
       inspection={{
         ...emptyInspection,
@@ -101,7 +101,7 @@ describe('local review history view', () => {
     expect(markup).toContain('What is unsupported?')
     expect(markup).toContain('Every denial names the specific eligibility rule that was not met.')
     expect(markup).toContain(`Immutable archive ${archive.recordSha256.slice(0, 12)}`)
-    expect(markup).toContain('Installation-provided author Researcher One · not authenticated human identity · saved without device attestation in this version')
+    expect(markup).toContain('Installation-provided author Researcher One · not authenticated human identity')
   })
 
   it('discloses integrity failures and run conflicts instead of hiding them', () => {

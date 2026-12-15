@@ -8,6 +8,7 @@ import {
   commitSuggestionGeneration,
   runSuggestionGeneration,
   SUGGESTION_GENERATION_CONTRACT_VERSION,
+  suggestionGenerationModelAuthor,
   validateSuggestionGenerationOutput,
   type SuggestionGenerationAdapter,
   type SuggestionGenerationOutput,
@@ -81,6 +82,32 @@ describe('suggestion generation request contract', () => {
       instructions: '   ',
     })
     expect(built.instructions).toContain('Propose one improved or missing policy statement')
+  })
+
+  it('routes to a supported remote provider and names its model author', () => {
+    const built = buildSuggestionGenerationRequest({
+      runId: 'suggestion-run-remote',
+      requestedModelId: 'gpt-5.2',
+      project,
+      snapshot: snapshot(),
+      providerId: 'openai',
+    })
+    expect(built.providerId).toBe('openai')
+    expect(suggestionGenerationModelAuthor('openai')).toEqual({
+      authorId: 'model-openai', authorDisplayName: 'OpenAI model',
+    })
+    expect(suggestionGenerationModelAuthor('local')).toEqual({
+      authorId: 'model-local', authorDisplayName: 'Local model',
+    })
+    expect(() => buildSuggestionGenerationRequest({
+      runId: 'suggestion-run-unknown',
+      requestedModelId: 'gpt-5.2',
+      project,
+      snapshot: snapshot(),
+      providerId: 'mystery' as 'openai',
+    })).toThrow('Suggestion generation route or identity is invalid')
+    expect(() => suggestionGenerationModelAuthor('mystery' as 'openai'))
+      .toThrow('Suggestion generation route or identity is invalid')
   })
 
   it('rejects invalid identity and unbounded context', () => {

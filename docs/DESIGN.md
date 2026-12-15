@@ -481,6 +481,15 @@ zero-write error ("nothing was proposed") instead of committing against stale co
 card is the same review card with model provenance (`local · <model> · run <id>`); the copy must
 never present a model proposal as applied, accepted, or human-authored.
 
+The same control offers the four remote providers as explicitly non-default routes. The route
+select names the local model as the default; choosing a remote route must disclose, in the control
+itself, that the frozen draft and direction are sent to that provider and that the native
+disclosure asks before anything leaves this computer — the native dialog remains authoritative for
+exact bytes and routes, and the button names the provider ("Suggest with Anthropic"), never a
+generic "AI". Remote failures, refusals, and declined disclosures state plainly that nothing was
+proposed; the resulting card carries the provider's own provenance (`openai · <model> · run <id>`)
+and a per-provider model author, never a human one.
+
 ## MCP connection guide
 
 Settings includes a **Connect an LLM** guide for people who should not need to understand MCP

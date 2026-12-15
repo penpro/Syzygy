@@ -17,6 +17,7 @@ import { getAutomationEditorController, type AutomationEditorSnapshot } from './
 import { applyAcceptedSuggestion } from './suggestionApplication'
 import {
   commitSuggestionGeneration,
+  suggestionGenerationModelAuthor,
   type SuggestionGenerationOutput,
   type SuggestionGenerationRequest,
 } from './suggestionGeneration'
@@ -122,6 +123,7 @@ export function SuggestionProvider({ projectId, children }: { projectId: string;
     createModelSuggestion: (request, output) => {
       if (!shared) throw new Error('The collaboration document is still loading')
       identity()
+      const author = suggestionGenerationModelAuthor(request.providerId)
       const suggestion = commitSuggestionGeneration(
         shared.discussions,
         getAutomationEditorController(projectId),
@@ -130,8 +132,8 @@ export function SuggestionProvider({ projectId, children }: { projectId: string;
         {
           suggestionId: uid(),
           eventId: uid(),
-          authorId: 'model-local',
-          authorDisplayName: 'Local model',
+          authorId: author.authorId,
+          authorDisplayName: author.authorDisplayName,
           timestamp: now(),
         },
       )

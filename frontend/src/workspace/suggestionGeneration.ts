@@ -1,3 +1,4 @@
+import type { RemoteProviderId } from '../tauri'
 import type { AutomationEditorController, AutomationEditorSnapshot } from './editorAutomationRegistry'
 import type { ResearchProjectManifest } from './schema'
 import { suggestionSourceRevision } from './suggestionApplication'
@@ -9,8 +10,30 @@ export const MAX_SUGGESTION_GENERATION_INSTRUCTIONS = 20_000
 export const MAX_SUGGESTION_GENERATION_CONTEXT = 240_000
 export const MAX_SUGGESTION_GENERATION_OUTPUT = 500_000
 
-/** The first slice is deliberately local-only: proposals come from the bundled engine. */
-export type SuggestionGenerationProviderId = 'local'
+/** The bundled engine stays the default route; remote adapters run behind the same contract. */
+export type SuggestionGenerationProviderId = 'local' | RemoteProviderId
+
+export const SUGGESTION_GENERATION_PROVIDER_IDS: readonly SuggestionGenerationProviderId[] = [
+  'local', 'openai', 'anthropic', 'gemini', 'xai',
+]
+
+const MODEL_AUTHOR_DISPLAY_NAMES: Record<SuggestionGenerationProviderId, string> = {
+  local: 'Local model',
+  openai: 'OpenAI model',
+  anthropic: 'Anthropic model',
+  gemini: 'Google Gemini model',
+  xai: 'xAI model',
+}
+
+/** Stable per-route model author identity for committed proposals. */
+export function suggestionGenerationModelAuthor(
+  providerId: SuggestionGenerationProviderId,
+): { authorId: string; authorDisplayName: string } {
+  if (!SUGGESTION_GENERATION_PROVIDER_IDS.includes(providerId)) {
+    throw new Error('Suggestion generation route or identity is invalid')
+  }
+  return { authorId: `model-${providerId}`, authorDisplayName: MODEL_AUTHOR_DISPLAY_NAMES[providerId] }
+}
 
 export interface SuggestionGenerationRequest {
   contractVersion: typeof SUGGESTION_GENERATION_CONTRACT_VERSION
@@ -67,11 +90,13 @@ export function buildSuggestionGenerationRequest(input: {
   project: ResearchProjectManifest
   snapshot: AutomationEditorSnapshot
   instructions?: string
+  providerId?: SuggestionGenerationProviderId
 }): SuggestionGenerationRequest {
+  const providerId = input.providerId ?? 'local'
   const instructions = input.instructions?.trim() ||
     'Propose one improved or missing policy statement for this draft. Stay inside the draft’s own scope and surface uncertainty instead of inventing facts, sources, or access.'
   if (!stableId(input.runId) || !stableId(input.project.id) || !stableId(input.project.documentId) ||
-    !routeId(input.requestedModelId)) {
+    !routeId(input.requestedModelId) || !SUGGESTION_GENERATION_PROVIDER_IDS.includes(providerId)) {
     throw new Error('Suggestion generation route or identity is invalid')
   }
   if (!boundedText(instructions, MAX_SUGGESTION_GENERATION_INSTRUCTIONS) ||
@@ -81,7 +106,7 @@ export function buildSuggestionGenerationRequest(input: {
   return {
     contractVersion: SUGGESTION_GENERATION_CONTRACT_VERSION,
     runId: input.runId,
-    providerId: 'local',
+    providerId,
     requestedModelId: input.requestedModelId,
     projectId: input.project.id,
     documentId: input.project.documentId,

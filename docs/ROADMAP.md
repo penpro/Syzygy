@@ -863,7 +863,8 @@ proposal carries `model · local · <model> · run <id>` provenance and enters t
 decide/apply path, so accepted AI work stays attributed to its human accepter. The toolbar control
 stays visible-but-disabled with honest copy when the engine is off, and exposes cancellation.
 Open follow-ups: a local route for the draft-review/discussion surface (today remote-only), and
-remote adapters for the suggestion task behind the same contract.
+remote adapters for the suggestion task behind the same contract (both closed later the same
+day, below).
 
 ## 2026-12-14 — the Local perspective closes the review gap
 
@@ -894,7 +895,25 @@ events from settings) so research-state inspection verifies their attestations l
 kind. The Local perspective attests after each share and reports the signed/unsigned outcome with
 the same honest copy as the provider panel; the Sources panel attests after each
 create/edit/archive/restore and states the outcome in a status line. Attribution failure never
-rolls back an archive or a source event. Remaining in this lane: suggestion-task remote adapters.
+rolls back an archive or a source event. Remaining in this lane at the time: suggestion-task remote
+adapters (closed the same day, below).
+
+## 2026-12-14 — the suggestion task gains remote adapters behind the same contract
+
+The suggestion-generation contract is no longer local-only: `SuggestionGenerationProviderId` covers
+the bundled engine plus the four remote providers, and `suggestionGenerationRuntime.ts` adds a
+remote adapter that maps the same frozen request (draft snapshot, suggestion-excluding fingerprint,
+researcher direction) into one `research.suggestion` call through the native `provider_generate`
+command. Nothing about provider governance was re-implemented: Rust keeps the per-send disclosure,
+OS-vault key access, transport validation, and content-free run record it already owns for remote
+reviews; `valid_task_type` already accepted the new dotted task type, so no Rust change was needed.
+The adapter fails closed on provider errors, refusals, empty text, and any tool continuation (none
+are ever defined for this task), and cancellation flows through `provider_cancel`. Committed
+proposals carry the provider's own provenance and a per-route model author (`model-openai` and
+friends) through the unchanged decide/apply lifecycle and the existing `suggestion` attestation
+kind. The toolbar control keeps the local model as the named default; a remote route shows a
+provider/model picker and in-control disclosure copy before the native dialog ever appears. The
+zero-write drift guard and the human reviewer attribution are identical on every route.
 
 
 

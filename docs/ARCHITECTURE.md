@@ -530,13 +530,21 @@ authority or make reviewer identity authenticated.
 request freezes the semantic draft snapshot, its suggestion-excluding policy fingerprint, and the
 researcher direction; output validation enforces the exact envelope on the requested route; and the
 commit recomputes the live fingerprint so a draft edited during generation is a zero-write failure.
-`suggestionGenerationRuntime.ts` routes the request to the bundled llama.cpp engine only (no remote
-adapters on this task yet) with a single-statement prompt contract, treats the draft as untrusted
-content, strips fenced wrappers, and bounds the completion budget. The committed proposal carries
-`model` source provenance (`local`, executed model, run ID) and enters the same human decide/apply
-path — the model never touches the policy root, and acceptance stays attributed to its human
-reviewer. `SuggestionGenerateControl.tsx` is the toolbar surface with cancellation and explicit
-engine-unavailable and failure states.
+`suggestionGenerationRuntime.ts` holds both adapters behind that one contract. The local adapter
+routes to the bundled llama.cpp engine with a single-statement prompt contract, treats the draft as
+untrusted content, strips fenced wrappers, and bounds the completion budget. The remote adapter maps
+the same frozen request into one `research.suggestion` call through the native `provider_generate`
+command — the Rust side owns the per-send disclosure, OS-vault key access, transport validation, and
+run record, exactly as for remote reviews — with the same system instruction, one frozen draft
+snapshot as the sole source, no tool definitions, no source locator, and fail-closed handling of
+provider errors, refusals, empty text, and any tool continuation; cancellation goes through
+`provider_cancel` by the run's caller-generated call ID. The committed proposal carries `model`
+source provenance (provider ID, executed model, run ID) with a per-route model author
+(`model-local`, `model-openai`, …) and enters the same human decide/apply path — the model never
+touches the policy root, and acceptance stays attributed to its human reviewer.
+`SuggestionGenerateControl.tsx` is the toolbar surface: the local model is the default route, remote
+routes expose a provider/model picker with explicit leave-this-computer disclosure copy, and
+cancellation, engine-unavailable, and failure states stay visible.
 
 `localResearchTask.ts` gives the draft-review surface a bundled-engine route beside the
 remote-provider one: a bounded request freezes the trimmed draft into a single fingerprinted

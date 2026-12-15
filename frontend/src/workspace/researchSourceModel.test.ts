@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
 import { applyProjectUpdate, createProjectDocument, encodeProjectState, getProjectSharedTypes } from './projectModel'
 import {
-  canonicalResearchSourceEvent, createResearchSource, editResearchSource, inspectResearchSources,
-  listResearchSources, readResearchSource, readResearchSourceEvent, researchSourceEventSha256,
-  setResearchSourceArchived,
+  canonicalResearchSourceEvent, countSourceCitations, createResearchSource, editResearchSource,
+  inspectResearchSources, listResearchSources, readResearchSource, readResearchSourceEvent,
+  researchSourceEventSha256, setResearchSourceArchived,
 } from './researchSourceModel'
 import { createProjectManifest } from './schema'
 
@@ -42,6 +42,19 @@ describe('collaborative research sources', () => {
     await expect(researchSourceEventSha256({ ...event })).resolves.toBe(first)
     await expect(researchSourceEventSha256({ ...event, title: 'Changed' })).resolves.not.toBe(first)
     expect(() => canonicalResearchSourceEvent({ ...event, authorId: '' })).toThrow('Research source event is invalid')
+  })
+
+  it('counts exact semantic citations per source and ignores malformed markers', () => {
+    const counts = countSourceCitations([
+      'Intro cites [source:brief] and later [source:brief] again.',
+      'A second source [source:memo-2019] appears once.',
+      'Malformed markers never count: [source:], [source: brief], [source:bad id],',
+      `[scenario:brief], [source:${'x'.repeat(201)}], and plain text.`,
+    ].join('\n'))
+    expect(counts.get('brief')).toBe(2)
+    expect(counts.get('memo-2019')).toBe(1)
+    expect(counts.size).toBe(2)
+    expect(countSourceCitations('').size).toBe(0)
   })
 
   it('creates, edits, archives, and restores a source with immutable history', () => {

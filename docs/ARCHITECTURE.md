@@ -478,7 +478,10 @@ deterministic concurrent projection, replay idempotency, and fail-closed collisi
 inspection. Research-state inspection reports source counts and bounded metadata but omits locator
 and note bodies. `SourcesPanel.tsx` is the product surface — bounded add/edit/archive/restore with
 exact-current-event guards, 50-item paging, and integrity gating that disables writes; it stores
-only the typed citation and never fetches a locator. `nodes/SourceReferenceNode.tsx` is the inline
+only the typed citation and never fetches a locator. Each listed source shows its citation count in
+the live draft, computed by `countSourceCitations` over the automation editor's semantic text with
+the exact inline-parser `[source:<id>]` pattern and recomputed on the shared document's coalesced
+revision; when no live editor is mounted the count is unknown and omitted, never rendered as zero. `nodes/SourceReferenceNode.tsx` is the inline
 citation chip: it persists only the stable source ID, projects title/missing/archived state live
 through `SourceReferenceContext.tsx`, and its semantic/automation form `[source:<stable-id>]`
 round-trips through the inline parser beside scenario references. After each source

@@ -237,6 +237,20 @@ export async function researchSourceEventSha256(event: ResearchSourceEvent): Pro
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
 }
 
+/**
+ * Count semantic `[source:<stable-id>]` citations in one draft projection. The
+ * pattern is exactly the automation inline-parser form, so chips and typed
+ * citation markers count identically; malformed or overlong IDs never match.
+ */
+export function countSourceCitations(text: string): Map<string, number> {
+  const counts = new Map<string, number>()
+  if (typeof text !== 'string') return counts
+  for (const match of text.matchAll(/\[source:([A-Za-z0-9][A-Za-z0-9._:@-]{0,199})\]/g)) {
+    counts.set(match[1], (counts.get(match[1]) ?? 0) + 1)
+  }
+  return counts
+}
+
 export function listResearchSources(settings: Y.Map<unknown>): ResearchSource[] {
   const ids = Array.from(new Set(prefixedEntries(settings).flatMap(([, value]) =>
     value instanceof Y.Map && stableId(value.get('sourceId')) ? [value.get('sourceId') as string] : [],

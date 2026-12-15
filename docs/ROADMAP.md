@@ -843,8 +843,8 @@ Y.Doc, and round-tripped by the automation inline parser beside `[scenario:…]`
 inspection adds body-free source counts/metadata (locators and notes stay out). Verified in the dev
 app end-to-end: add → cite → archive (chip flips archived, toolbar select empties) → restore → edit
 (live title propagation to chip and toolbar) → reload (registry and chip persist through IndexedDB
-reopen). Open follow-ups: per-source citation counts in the panel and packaged two-install
-interaction (the source-event attestation resolver landed 2026-12-14, below).
+reopen). Open follow-up: packaged two-install interaction (the source-event attestation resolver
+and the per-source citation counts both landed 2026-12-14, below).
 
 ## 2026-12-14 — local-AI suggestion task (first workspace-AI increment on the bundled model)
 
@@ -914,6 +914,17 @@ friends) through the unchanged decide/apply lifecycle and the existing `suggesti
 kind. The toolbar control keeps the local model as the named default; a remote route shows a
 provider/model picker and in-control disclosure copy before the native dialog ever appears. The
 zero-write drift guard and the human reviewer attribution are identical on every route.
+
+## 2026-12-14 — the Sources panel shows per-source citation counts
+
+`countSourceCitations` in `researchSourceModel.ts` counts semantic `[source:<stable-id>]` markers
+with the exact automation inline-parser pattern, so citation chips and typed citation forms count
+identically and malformed or overlong IDs never match. `SourcesPanel.tsx` reads the live automation
+editor's semantic text, recomputes on the shared document's coalesced revision, and states each
+source's count plainly (`cited <n>× in the draft` / `not cited in the draft`); when no live editor
+is mounted the count is unknown and omitted rather than rendered as a false zero. This closes the
+per-source-count follow-up from the sources increment; packaged two-install interaction remains the
+one open item in that lane.
 
 
 

@@ -3434,6 +3434,12 @@ input.workspace-title-input:focus {
   align-items: baseline;
   gap: 8px;
 }
+.sources-citations {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
 .sources-kind {
   color: var(--text-2);
   font-size: 0.72rem;

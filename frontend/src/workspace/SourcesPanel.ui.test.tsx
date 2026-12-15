@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
 import { SourcesPanel, SOURCES_PAGE_SIZE } from './SourcesPanel'
+import { registerAutomationEditorController } from './editorAutomationRegistry'
 import { createResearchSource, setResearchSourceArchived } from './researchSourceModel'
 import { createProjectDocument, getProjectSharedTypes } from './projectModel'
 import { createProjectManifest, type ResearchProjectManifest } from './schema'
@@ -67,6 +68,43 @@ describe('research sources product surface', () => {
       expect(html).toContain('Active · 1')
       expect(html).toContain('Archived · 1')
       expect(html).not.toContain('Superseded memo')
+      // Without a mounted live editor the counts are unknown, never zero.
+      expect(html).not.toContain('cited')
+    })
+  })
+
+  it('shows per-source citation counts from the live draft and omits unknown counts honestly', () => {
+    const manifest = project('sources-cited')
+    withLiveDoc(manifest, (doc) => {
+      const settings = getProjectSharedTypes(doc).settings
+      createResearchSource(settings, {
+        sourceId: 'brief', eventId: 'create-brief', title: 'Appeals brief', kind: 'publication',
+        locator: '', note: '', authorId: 'alice', timestamp: 2,
+      })
+      createResearchSource(settings, {
+        sourceId: 'memo', eventId: 'create-memo', title: 'Working memo', kind: 'file',
+        locator: '', note: '', authorId: 'alice', timestamp: 3,
+      })
+      const unregisterEditor = registerAutomationEditorController({
+        projectId: manifest.id,
+        read: () => ({
+          projectId: manifest.id,
+          revision: 'lexical-live-1-1-00000000',
+          text: 'Appeals cite [source:brief], then [source:brief] again; [source:missing] is unregistered.',
+          blocks: [],
+          scenarioIds: [],
+        }),
+        replace: () => { throw new Error('not used in this test') },
+        replaceBlocks: () => { throw new Error('not used in this test') },
+        append: () => { throw new Error('not used in this test') },
+      })
+      try {
+        const html = renderToStaticMarkup(<SourcesPanel project={manifest} />)
+        expect(html).toContain('cited 2× in the draft')
+        expect(html).toContain('not cited in the draft')
+      } finally {
+        unregisterEditor()
+      }
     })
   })
 

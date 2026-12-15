@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { now, uid } from '../util'
 import { useStore } from '../store'
 import { useProjectDocRevision } from './docRevision'
+import { automationEditorReady, getAutomationEditorController } from './editorAutomationRegistry'
 import { getProjectSharedTypes } from './projectModel'
 import { attestResearchSourceEvent } from './researchEventAttribution'
 import {
   RESEARCH_SOURCE_KINDS,
+  countSourceCitations,
   createResearchSource,
   editResearchSource,
   inspectResearchSources,
@@ -39,7 +41,7 @@ const emptyDraft = (): SourceDraft => ({ title: '', kind: 'web', locator: '', no
 export function SourcesPanel({ project }: { project: ResearchProjectManifest }) {
   const researcherId = useStore((state) => state.settings.researcherId)
   const researcherName = useStore((state) => state.settings.researcherName)
-  const { doc } = useProjectDocRevision(project.id)
+  const { doc, revision } = useProjectDocRevision(project.id)
   const [draft, setDraft] = useState<SourceDraft>(emptyDraft)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editHead, setEditHead] = useState('')
@@ -59,6 +61,18 @@ export function SourcesPanel({ project }: { project: ResearchProjectManifest }) 
     setAttribution('')
     attestOperation.current += 1
   }, [project.id])
+
+  // The editor is the semantic projection of the same live document, so the
+  // document revision is the exact recompute signal; when no live editor is
+  // mounted the counts are unknown and must be omitted, never shown as zero.
+  const citationCounts = useMemo(() => {
+    if (!automationEditorReady(project.id)) return null
+    try {
+      return countSourceCitations(getAutomationEditorController(project.id).read().text)
+    } catch {
+      return null
+    }
+  }, [project.id, revision])
 
   if (!doc) {
     return (
@@ -270,6 +284,13 @@ export function SourcesPanel({ project }: { project: ResearchProjectManifest }) 
                 <div className="sources-item-head">
                   <span className="sources-kind mono">{KIND_LABELS[source.kind]}</span>
                   <strong>{source.title}</strong>
+                  {citationCounts && (
+                    <span className="sources-citations mono">
+                      {(citationCounts.get(source.id) ?? 0) > 0
+                        ? `cited ${citationCounts.get(source.id)}× in the draft`
+                        : 'not cited in the draft'}
+                    </span>
+                  )}
                 </div>
                 {source.locator && <div className="sources-locator mono">{source.locator}</div>}
                 {source.note && <div className="sources-note">{source.note}</div>}

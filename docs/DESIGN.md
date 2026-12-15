@@ -152,7 +152,10 @@ Sources are first-class shared references. The **Sources** panel records bounded
 and never fetches a locator. Citing from the toolbar inserts a stable-ID chip that projects the
 live source title and shows explicit missing and archived states. Archiving is reversible, keeps
 the full event history, and removes the source from the cite control without disturbing existing
-chips; copy never describes archiving as deletion. Each committed source change reports its
+chips; copy never describes archiving as deletion. Each listed source states its citation count in
+the live draft plainly — `cited <n>× in the draft` or `not cited in the draft` — and when the live
+editor is not mounted the count is omitted entirely rather than shown as zero, so the panel never
+claims an absence it cannot see. Each committed source change reports its
 device-attribution outcome in a status line: a shortened registered-device key described as an
 installation key, not a person, or an explicit unsigned reason that confirms the shared source
 history is unchanged.

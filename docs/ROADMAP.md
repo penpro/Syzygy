@@ -1023,6 +1023,29 @@ one timed-out run plus one completing run; a freshly shared project rejects titl
 an explicit "not ready for maintenance" error until its provider registers, and the harness
 tolerates both fail-closed windows with bounded retries.
 
+## 2026-12-16 — release 0.1.30: relay login tokens that start with `-` or `_`
+
+The packaged relay-policy gate (still in progress) found that the installed 0.1.29 app could create
+a self-hosted room its own host could never join. Relay room IDs, member IDs, and capabilities are
+random base64url, so about one in thirty-two starts with `-` or `_`. The relay registry and every
+TypeScript validator accept that, but `collaboration_identity.rs` checked them with the rule for
+readable record IDs, which requires a leading letter or digit. Signing then failed with
+"Collaboration identity claim is invalid" on every attempt. With three such values in each login,
+about 9% of new managed rooms were affected. The earlier fixtures all used readable prefixes such as
+`room_` and never exercised it. Relay tokens now have their own validator matching the registry, and
+a regression test covers every leading-character class across the access, administration, decision,
+and approval claims. Existing affected rooms recover without being recreated once every installation
+involved, including the relay host, runs 0.1.30.
+
+The same release corrects a Rust contract test that still expected the network-boundary manifest to
+be `implemented-unverified` after wave 12 promoted it. That stale assertion had kept CI red on `main`
+since 2026-12-05, including for the 0.1.29 release commit.
+
+Known issue, not fixed in 0.1.30: when a remote administrator rotates its own credential, the open
+project keeps the old one and goes offline. The live provider is keyed only by relay endpoint and
+room, so it is not rebuilt when the credential changes. Local edits and the signed decision are
+kept, and reopening the project reconnects and synchronizes them.
+
 ## Current completion snapshot
 
 The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are

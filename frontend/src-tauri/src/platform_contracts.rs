@@ -331,10 +331,7 @@ mod tests {
             "source-copy-origin-harness-no-os-packet-capture"
         );
         assert_eq!(contracts["networkBoundaryManifest"]["schemaVersion"], 1);
-        assert_eq!(
-            contracts["networkBoundaryManifest"]["status"],
-            "implemented-unverified"
-        );
+        assert_eq!(contracts["networkBoundaryManifest"]["status"], "verified");
         assert_eq!(
             contracts["scenarioPackSchema"]["additionalProperties"],
             false

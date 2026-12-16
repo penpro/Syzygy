@@ -383,6 +383,15 @@ fn stable_id(value: &str) -> bool {
         })
 }
 
+// Relay room IDs, member IDs, and capabilities are random base64url, so `-` and
+// `_` are legal first characters. Must accept what the relay registry issues.
+fn relay_token(value: &str, min: usize, max: usize) -> bool {
+    (min..=max).contains(&value.len())
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
+}
+
 fn validate_claim(claim: &PresenceIdentityClaim) -> Result<(), IdentityError> {
     if claim.schema_version != PRESENCE_SCHEMA_VERSION
         || !stable_id(&claim.project_id)
@@ -415,14 +424,11 @@ fn validate_registration_claim(
 
 fn validate_relay_access_claim(claim: &RelayAccessIdentityClaim) -> Result<(), IdentityError> {
     if claim.schema_version != RELAY_ACCESS_SCHEMA_VERSION
-        || !stable_id(&claim.room_id)
-        || !(32..=128).contains(&claim.room_id.len())
-        || !stable_id(&claim.member_id)
-        || !(16..=128).contains(&claim.member_id.len())
+        || !relay_token(&claim.room_id, 32, 128)
+        || !relay_token(&claim.member_id, 16, 128)
         || claim.capability_generation == 0
         || claim.issued_at_ms == 0
-        || !stable_id(&claim.capability)
-        || !(32..=128).contains(&claim.capability.len())
+        || !relay_token(&claim.capability, 32, 128)
     {
         return Err(IdentityError::InvalidClaim);
     }
@@ -438,10 +444,8 @@ fn validate_relay_access_claim(claim: &RelayAccessIdentityClaim) -> Result<(), I
 fn validate_relay_admin_claim(claim: &RelayAdminIdentityClaim) -> Result<(), IdentityError> {
     if claim.schema_version != RELAY_ADMIN_SCHEMA_VERSION
         || !stable_id(&claim.project_id)
-        || !stable_id(&claim.room_id)
-        || !(32..=128).contains(&claim.room_id.len())
-        || !stable_id(&claim.administrator_member_id)
-        || !(16..=128).contains(&claim.administrator_member_id.len())
+        || !relay_token(&claim.room_id, 32, 128)
+        || !relay_token(&claim.administrator_member_id, 16, 128)
         || claim.issued_at_ms == 0
     {
         return Err(IdentityError::InvalidClaim);
@@ -467,12 +471,9 @@ fn validate_relay_admin_decision_claim(
 ) -> Result<(), IdentityError> {
     if claim.schema_version != RELAY_ADMIN_DECISION_SCHEMA_VERSION
         || !stable_id(&claim.project_id)
-        || !stable_id(&claim.room_id)
-        || !(32..=128).contains(&claim.room_id.len())
-        || !stable_id(&claim.administrator_member_id)
-        || !(16..=128).contains(&claim.administrator_member_id.len())
-        || !stable_id(&claim.affected_member_id)
-        || !(16..=128).contains(&claim.affected_member_id.len())
+        || !relay_token(&claim.room_id, 32, 128)
+        || !relay_token(&claim.administrator_member_id, 16, 128)
+        || !relay_token(&claim.affected_member_id, 16, 128)
         || claim.expected_revision == 0
         || claim.recorded_at_ms == 0
         || claim.expected_revision.checked_add(1) != Some(claim.resulting_revision)
@@ -495,8 +496,7 @@ fn validate_relay_admin_approval_claim(
 ) -> Result<(), IdentityError> {
     if claim.schema_version != RELAY_ADMIN_APPROVAL_SCHEMA_VERSION
         || !stable_id(&claim.project_id)
-        || !stable_id(&claim.room_id)
-        || !(32..=128).contains(&claim.room_id.len())
+        || !relay_token(&claim.room_id, 32, 128)
         || claim.expected_revision == 0
         || claim.approved_at_ms == 0
         || claim.expires_at_ms <= claim.approved_at_ms
@@ -1306,6 +1306,55 @@ mod tests {
             )
             .is_err());
         }
+    }
+
+    #[test]
+    fn relay_claims_accept_every_base64url_leading_character_of_random_tokens() {
+        for lead in ["-", "_", "A", "9"] {
+            let room_id = format!("{lead}{}", "r".repeat(42));
+            let member_id = format!("{lead}{}", "m".repeat(31));
+            let capability = format!("{lead}{}", "c".repeat(42));
+
+            let mut access = relay_access_claim();
+            access.room_id = room_id.clone();
+            access.member_id = member_id.clone();
+            access.capability = capability;
+            assert!(canonical_relay_access_claim(&access).is_ok(), "{lead}");
+
+            let mut admin = relay_admin_claim();
+            admin.room_id = room_id.clone();
+            admin.administrator_member_id = member_id.clone();
+            assert!(canonical_relay_admin_claim(&admin).is_ok(), "{lead}");
+
+            let mut decision = relay_admin_decision_claim();
+            decision.room_id = room_id.clone();
+            decision.administrator_member_id = member_id.clone();
+            decision.affected_member_id = member_id;
+            assert!(
+                canonical_relay_admin_decision_claim(&decision).is_ok(),
+                "{lead}"
+            );
+
+            let mut approval = relay_admin_approval_claim();
+            approval.room_id = room_id;
+            assert!(
+                canonical_relay_admin_approval_claim(&approval).is_ok(),
+                "{lead}"
+            );
+        }
+
+        for invalid in [
+            "c".repeat(31),
+            "c".repeat(129),
+            format!("{}\n", "c".repeat(42)),
+        ] {
+            let mut access = relay_access_claim();
+            access.capability = invalid;
+            assert!(canonical_relay_access_claim(&access).is_err());
+        }
+        let mut access = relay_access_claim();
+        access.member_id = "m".repeat(15);
+        assert!(canonical_relay_access_claim(&access).is_err());
     }
 
     #[test]

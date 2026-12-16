@@ -700,7 +700,7 @@ node scripts\run-with-heartbeat.mjs --timeout-seconds 60 --heartbeat-seconds 15 
 node scripts\run-with-heartbeat.mjs --timeout-seconds 60 --heartbeat-seconds 15 -- node --test scripts\lan-dev-mode.test.mjs
 node scripts\run-with-heartbeat.mjs --timeout-seconds 90 --heartbeat-seconds 15 -- node scripts\lan-mcp-harness.mjs
 node scripts\run-with-heartbeat.mjs --timeout-seconds 90 --heartbeat-seconds 15 -- node scripts\lan-packaged-agent-harness.mjs
-node scripts\run-with-heartbeat.mjs --timeout-seconds 120 --heartbeat-seconds 30 -- node scripts\lan-drive-live-harness.mjs --listen 192.168.1.73 --port 37663 --key-file "$env:USERPROFILE\.syzygy-lan.key" --local-executable "$env:LOCALAPPDATA\Syzygy\Syzygy.exe" --primary-node office-primary --secondary-node office-secondary --mutate
+node scripts\run-with-heartbeat.mjs --timeout-seconds 960 --heartbeat-seconds 30 -- node scripts\lan-drive-live-harness.mjs --listen 192.168.1.73 --port 37663 --key-file "$env:USERPROFILE\.syzygy-lan.key" --local-executable "$env:LOCALAPPDATA\Syzygy\Syzygy.exe" --primary-node office-primary --secondary-node office-secondary --mutate
 ```
 
 The unit suite proves pairing-key/node/nonce binding, directional session keys, authenticated
@@ -731,7 +731,9 @@ and stale-write rejection. It also creates one scenario turn, makes simultaneous
 both exact sibling bodies from both nodes, requires the same selected head and complete two-tip set,
 calls explicit all-parent reconciliation, requires the four-revision merged head on both nodes, and
 rejects a stale follow-up write. It prints content-free booleans and counts and has its own 15-second
-heartbeat and two-minute absolute deadline in addition to the outer watchdog. A passing
+heartbeat and a fifteen-minute absolute deadline in addition to the outer watchdog (cross-node
+visibility rides the quota-bounded 30-second Drive poll, so each propagation wait can legitimately
+take ~35-40 seconds and the full mutate ledger several minutes). A passing
 synthetic or single-profile test never substitutes for this two-installed-profile gate.
 
 ## Packaged-UI wave harness (two physical installations)

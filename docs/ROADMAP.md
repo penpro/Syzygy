@@ -967,6 +967,23 @@ harness into the repository (`scripts/packaged-ui-cdp.mjs`, `scripts/packaged-wa
 future waves run from committed, documented drivers — see `docs/DEVELOPMENT.md` § "Packaged-UI
 wave harness".
 
+## 2026-12-16 — two-install Drive convergence/reconciliation/title ledger rerun on signed 0.1.29
+
+The full `lan-drive-live-harness.mjs --mutate` ledger passed on the current signed installations
+(`docs/audits/runs/LAN-DRIVE-LIVE-2026-12-16.json`, sixteen booleans, all true), closing the
+LAN-MCP honest-limit note that required a rerun on a build exposing the complete ≥46-tool native
+catalog: exact shared project identity; guarded shared-title rename primary→secondary, stale-guard
+rejection, rename back secondary→primary, and restoration of the original title; bidirectional
+guarded document appends with deterministic concurrent merge and stale-revision rejection; and the
+scenario lane — turn creation, simultaneous revisions with both exact sibling bodies read back from
+both nodes under one selected head and complete two-tip set, explicit all-parent reconciliation to
+one four-revision merged head on both installations, and stale follow-up rejection. No product
+defects were found or fixed to reach this pass. An initial attempt failed closed at the first
+rename because the harness started while the freshly launched primary was still connecting its
+Drive provider — recorded as a harness-sequencing note, not a product defect. Large-account
+catalog latency and real-Drive update/title compaction plus interruption repair remain the lane's
+open evidence.
+
 ## Current completion snapshot
 
 The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are
@@ -1027,9 +1044,9 @@ collaborators are not required to download large project folders.
    `y-websocket` is composed with local IndexedDB and live awareness behind the provider-neutral
    capability contract. A real two-client loopback harness proves relay restart, partition
    convergence, awareness propagation, stale-presence cleanup, and process reaping without claiming
-   relay persistence. Next: run and record the packaged two-install Drive convergence/reconciliation/
-   title harness, large-account catalog latency, and real-Drive update/title compaction plus
-   interruption repair. WebSocket bindings now persist through store v7; explicit advanced product
+   relay persistence. The packaged two-install Drive convergence/reconciliation/title harness was
+   rerun and recorded on the signed 0.1.29 installs on 2026-12-16 (see below). Next: large-account
+   catalog latency, and real-Drive update/title compaction plus interruption repair. WebSocket bindings now persist through store v7; explicit advanced product
    controls create/join/leave bounded v1 legacy, v2 managed-member, v3 expiring/rotatable bearer,
    and v4 device-bound invitations; connection state is visible, offline
    archives redact the live binding, CSP/network copy is activated, and a real relay harness proves

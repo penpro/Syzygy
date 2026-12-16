@@ -176,13 +176,17 @@ exact-revision edits on both installations, explicitly reads both immutable sibl
 from both nodes, requires the same selected head and complete two-tip set on each, invokes
 `reconcile_scenario_turn` with those exact guards, and requires one four-revision merge head whose
 parents are both siblings on both nodes. A stale follow-up must add no fifth revision. Output remains
-limited to booleans and counts. The harness and its outer watchdog both have a two-minute absolute
-deadline; individual polling waits heartbeat every 15 seconds and never exceed one minute.
+limited to booleans and counts. The harness has a fifteen-minute absolute deadline (each cross-node
+propagation wait rides the quota-bounded 30-second Drive poll); individual polling waits heartbeat
+every 15 seconds and single MCP requests never exceed one minute.
 
 ## Honest current limit
 
-The deterministic component gates pass, but the decisive packaged two-install run must be rerun and
-recorded after both profiles install a build exposing all 46 native tools. The physical harness fails
+The decisive packaged two-install run was rerun and recorded on 2026-12-16 against the signed
+0.1.29 installations, which expose the full ≥46-tool native catalog
+(`docs/audits/runs/LAN-DRIVE-LIVE-2026-12-16.json`: all sixteen mutate-ledger booleans passed,
+including the scenario sibling-reconciliation and shared-title loops added after the 2026-10-29
+pass). The physical harness fails
 unless the exact two nodes connect, expose guarded catalog/share/join plus explicit scenario index and
 turn-revision readback, propagate guarded title changes both ways, reject a stale title guard,
 restore the original title, discover the same turn identity/head on both nodes, converge the document

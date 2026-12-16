@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "runDate": "2026-12-16",
+  "releaseCandidate": "0.1.29",
+  "command": "node scripts/lan-drive-live-harness.mjs --listen <lan-ip> --port 37663 --key-file <pairing-key> --local-executable <installed Syzygy.exe> --mutate",
+  "environment": "Two physical Windows installations (office-primary local, office-secondary over the private LAN) on the signed 0.1.29 builds; one authenticated LAN MCP coordinator; production OAuth consent screen; live Google Drive transport on the quota-bounded 30-second poll",
+  "result": {
+    "passed": true,
+    "mode": "two-way-mutation",
+    "authenticatedNodes": 2,
+    "exactSharedIdentity": true,
+    "primaryToSecondary": true,
+    "secondaryToPrimary": true,
+    "concurrentMerge": true,
+    "staleRevisionRejected": true,
+    "sharedTitlePrimaryToSecondary": true,
+    "sharedTitleSecondaryToPrimary": true,
+    "sharedTitleStaleRevisionRejected": true,
+    "sharedTitleRestored": true,
+    "scenarioPrimaryToSecondary": true,
+    "scenarioIndexReadback": true,
+    "scenarioSiblingMerge": true,
+    "scenarioCurrentConverged": true,
+    "scenarioSiblingReconciliation": true,
+    "scenarioStaleRevisionRejected": true
+  },
+  "notes": [
+    "This is the rerun required by the LAN-MCP honest-limit note: both installations now expose the full >=46-tool native catalog (the harness fleet probe asserts toolCount >= 46 on both nodes), and the ledger includes the scenario sibling-reconciliation and shared-title loops added after the 2026-10-29 pass.",
+    "An initial attempt failed at the first rename_project because the harness was started ~20 seconds after the primary application launched, while its Drive provider was still connecting; the tool failed closed with an error and no state was corrupted. The passing run started against a settled application. The harness itself does not wait for provider readiness before its first mutation."
+  ],
+  "privacy": {
+    "lanAddressesCommitted": false,
+    "pairingKeyCommitted": false,
+    "oauthDataCommitted": false
+  },
+  "defectsFixedToReachThisPass": [],
+  "limitations": [
+    "Both installations are signed into the same Google account; a cross-account share is not exercised by this run.",
+    "The run exercises the Drive transport over the quota-bounded 30-second poll cadence; realtime transports are covered elsewhere.",
+    "Large-account catalog latency and real-Drive update/title compaction plus interruption repair remain separate open evidence (see ROADMAP)."
+  ]
+}

@@ -71,7 +71,11 @@ export class McpSession {
 }
 
 export function remoteResult(result, label) {
-  if (result?.isError) throw new Error(`${label} failed at the LAN coordinator`)
+  if (result?.isError) {
+    const remoteDetail = result?.structuredContent?.remote?.content?.[0]?.text
+    const detail = remoteDetail ?? result?.content?.[0]?.text ?? 'no coordinator detail'
+    throw new Error(`${label} failed at the LAN coordinator: ${String(detail).slice(0, 300)}`)
+  }
   const remote = result?.structuredContent?.remote
   if (!remote || remote.isError) {
     const detail = remote?.structuredContent?.error ?? remote?.content?.[0]?.text ?? 'unknown remote failure'

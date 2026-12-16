@@ -491,10 +491,12 @@ Progress: explicit compaction now pulls and flushes first, applies exact documen
 MCP, appends a complete Yjs snapshot, then moves at most 200 already-applied update records per run
 into a recoverable sibling folder with eight-way bounded concurrency. Unknown concurrent and failed
 moves stay active. Headless tests prove clean-install reconstruction, concurrent retention, partial
-retry, and replacement-provider lifecycle; Rust proves the bounded plan. Real-Drive interrupted-run,
-quota/latency, archive-retention, and packaged two-install compaction evidence remain open as
-roadmap hardening (see ROADMAP "Next"); the capability ledger itself carries no
-`implemented_unverified` entries — all 42 are `verified`.
+retry, and replacement-provider lifecycle; Rust proves the bounded plan. The real-Drive evidence
+landed on 2026-12-16: interrupted-run (forced mid-compaction process kill, nothing lost, rerun
+completes), archive-retention (canonical snapshots plus recoverable archives on live Drive),
+quota/latency (`DRIVE-CATALOG-LATENCY-2026-12-16.json`), and compaction with a second physical
+installation converging afterward (`DRIVE-COMPACTION-REPAIR-2026-12-16.json`). The capability
+ledger carries no `implemented_unverified` entries — all 42 are `verified`.
 
 S-02 is verified: wave 13 (`docs/audits/runs/PACKAGED-UI-WAVE13-2026-12-05.json`) armed a
 stale-mirror tripwire in the signed 0.1.28 install — every local mirror file backdated so any

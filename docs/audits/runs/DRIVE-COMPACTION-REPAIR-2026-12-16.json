@@ -1,0 +1,85 @@
+{
+  "runDate": "2026-12-16T13:34:15.765Z",
+  "runId": "pqmqzqyb",
+  "mode": "real-drive-compaction-and-interruption-repair",
+  "environment": "Two physical Windows installations on the signed 0.1.29 builds; live Google Drive workspace on the production OAuth consent screen. A dedicated shared project takes a forced mid-compaction process kill and relaunch; the aged live proof project takes title retention and update compaction over real accumulated history with a two-way sync proof after.",
+  "checks": {
+    "dedicated project accumulated real title history on Drive": true,
+    "title retention appended a canonical snapshot and recoverably archived title records": true,
+    "forced mid-compaction kill lost nothing: document and title intact after relaunch": true,
+    "compaction rerun after the interruption completed with exact accounting and zero failed moves": true,
+    "title repair inspection after the interruption reports a canonical recoverable graph (no repair required, no invalid archived records)": true,
+    "aged proof project: retention and compaction completed over real accumulated history with the document text and title unchanged": true,
+    "two-way sync alive after compaction: a secondary append converged to the compacted primary": true
+  },
+  "passed": true,
+  "dedicated": {
+    "titleEventCount": 5,
+    "titleActiveEventCount": 5
+  },
+  "titleRetention": {
+    "activeEventCountAfter": 0,
+    "activeEventCountBefore": 5,
+    "archivedRecordCount": 5,
+    "complete": true,
+    "failedArchiveCount": 0,
+    "remainingRecordCount": 0,
+    "retainedEventCount": 5
+  },
+  "interruptedGuiPid": 652,
+  "interruption": {
+    "outcome": "failed-closed",
+    "error": "office-primary:compact_drive_project failed at the LAN coordinator: {\n  \"error\": \"Could not read live Syzygy response: A"
+  },
+  "postInterruptionCompaction": {
+    "activeUpdateCountAfter": 1,
+    "activeUpdateCountBefore": 7,
+    "archivedUpdateCount": 6,
+    "complete": true,
+    "failedArchiveCount": 0,
+    "remainingIncludedUpdateCount": 0,
+    "retainedConcurrentUpdateCount": 0,
+    "snapshotByteLength": 2501,
+    "bridgeTimeouts": 0
+  },
+  "titleRepairInspection": {
+    "activeRecordCount": 1,
+    "archiveCandidateCount": 0,
+    "archivedRecordCount": 5,
+    "invalidArchivedRecordCount": 0,
+    "invalidQuarantinedRecordCount": 0,
+    "moveCountThisRun": 0,
+    "quarantineCandidateCount": 0,
+    "quarantinedRecordCount": 0,
+    "recoverableEventCount": 5,
+    "recoverableQuarantinedRecordCount": 0,
+    "remainingMoveCount": 0,
+    "repairRequired": false,
+    "repairRevision": "396ceb9206c06ec36f862d704cac277f7d3f156ee572ce1c5663a97531e30fbc"
+  },
+  "proofProject": {
+    "titleEventCountBefore": 15,
+    "titleActiveEventCountBefore": 0,
+    "snapshotCountBefore": 1
+  },
+  "proofTitleRetention": {
+    "activeEventCountAfter": 0,
+    "activeEventCountBefore": 0,
+    "archivedRecordCount": 0,
+    "complete": true,
+    "failedArchiveCount": 0,
+    "remainingRecordCount": 0,
+    "retainedEventCount": 15
+  },
+  "proofCompaction": {
+    "activeUpdateCountAfter": 1,
+    "activeUpdateCountBefore": 1,
+    "archivedUpdateCount": 0,
+    "complete": true,
+    "failedArchiveCount": 0,
+    "remainingIncludedUpdateCount": 0,
+    "retainedConcurrentUpdateCount": 0,
+    "snapshotByteLength": 50013,
+    "bridgeTimeouts": 1
+  }
+}

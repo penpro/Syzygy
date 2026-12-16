@@ -1000,6 +1000,29 @@ measures a 24-project catalog, not a multi-hundred-project account, and the 200-
 bound remains unexercised. Real-Drive update/title compaction plus interruption repair stays the
 lane's open evidence.
 
+## 2026-12-16 — real-Drive update/title compaction and interruption repair verified
+
+`scripts/drive-compaction-repair-harness.mjs`
+(`docs/audits/runs/DRIVE-COMPACTION-REPAIR-2026-12-16.json`, seven checks, all passed) exercised
+the maintenance lane on live Drive. A dedicated shared project accumulated five guarded title
+events and four pushed document updates; `retain_drive_title_history` appended a canonical
+snapshot and recoverably archived all five title records with zero failures. Then the decisive
+interruption: a compaction was fired and the packaged GUI was force-killed ~400 ms in — the call
+failed closed, and after relaunch the document text and title were byte-identical; the compaction
+rerun completed with exact accounting (seven update records before, six recoverably archived, one
+active snapshot after, zero failed moves), and the bounded background title-repair inspection
+reported a canonical recoverable graph (repair not required, zero invalid archived or quarantined
+records). The aged live proof project then took retention and compaction over its real
+accumulated history (fifteen retained title events, a 50 KB canonical document snapshot) with the
+document text and title unchanged, and a secondary-installation append converged to the compacted
+primary — two-way sync alive after compaction. Honest observations recorded in the run: a
+synchronous `compact_drive_project` over a large backlog can exceed the live bridge's 15-second
+response budget and fails closed ("did not answer in time") while completed Drive moves persist,
+so a bounded retry resumes and completes — the proof project's backlog archiving physically spanned
+one timed-out run plus one completing run; a freshly shared project rejects title maintenance with
+an explicit "not ready for maintenance" error until its provider registers, and the harness
+tolerates both fail-closed windows with bounded retries.
+
 ## Current completion snapshot
 
 The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are
@@ -1061,9 +1084,11 @@ collaborators are not required to download large project folders.
    capability contract. A real two-client loopback harness proves relay restart, partition
    convergence, awareness propagation, stale-presence cleanup, and process reaping without claiming
    relay persistence. The packaged two-install Drive convergence/reconciliation/title harness was
-   rerun and recorded on the signed 0.1.29 installs on 2026-12-16 (see below), and large-account
-   catalog latency was measured the same day at a 24-project live catalog (see below). Next:
-   real-Drive update/title compaction plus interruption repair. WebSocket bindings now persist through store v7; explicit advanced product
+   rerun and recorded on the signed 0.1.29 installs on 2026-12-16 (see below), large-account
+   catalog latency was measured the same day at a 24-project live catalog (see below), and
+   real-Drive update/title compaction plus interruption repair passed the same day (see below) —
+   closing this lane's named evidence list. Remaining hardening (cross-account share, presence,
+   non-Drive transports at scale) stays as stated elsewhere. WebSocket bindings now persist through store v7; explicit advanced product
    controls create/join/leave bounded v1 legacy, v2 managed-member, v3 expiring/rotatable bearer,
    and v4 device-bound invitations; connection state is visible, offline
    archives redact the live binding, CSP/network copy is activated, and a real relay harness proves

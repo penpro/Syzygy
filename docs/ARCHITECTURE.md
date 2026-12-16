@@ -494,7 +494,12 @@ never rolls back the source history. Packaged two-install interaction passed phy
 the primary converged to the second machine with the exact id and current event, the second
 installation's own guarded `[source:<id>]` citation raised the primary panel's live count to
 `cited 2×`, and a pointer archive converged back as a recoverable record with intact history
-(`docs/audits/runs/PACKAGED-UI-WAVE15-SOURCES-2026-12-15.json`).
+(`docs/audits/runs/PACKAGED-UI-WAVE15-SOURCES-2026-12-15.json`). The signed path passed physically
+on 2026-12-16: a pointer click on the product's device-registration control stored this
+installation's key in a fresh shared project, the registration re-verified on the second machine,
+and subsequent source add/archive events attested signed under that key with healthy converged
+ledgers on both installations
+(`docs/audits/runs/PACKAGED-UI-WAVE16-DEVICE-REGISTRATION-2026-12-16.json`).
 
 `scenarioResponseModel.ts` stores response revisions in its own versioned, peer-namespaced section
 of the shared discussions map, so existing Drive archives and Yjs transport carry them without a

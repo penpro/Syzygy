@@ -1,0 +1,31 @@
+{
+  "runDate": "2026-12-16T11:35:49.695Z",
+  "runId": "oo87qobe",
+  "mode": "packaged-ui-wave16-device-registration-signed-attestation",
+  "environment": "Two physical Windows machines on the signed 0.1.29 installs. Primary packaged UI driven with real CDP pointer/keyboard events over the loopback WebView2 debugger; the second installation reached only through the encrypted LAN MCP control plane; convergence carried by the live shared Drive proof project. Run from the committed scripts/packaged-* wave harness.",
+  "checks": {
+    "both installations report version 0.1.29": true,
+    "pointer registration stores this installation key in shared project state": true,
+    "registered device is an unconflicted registered-device record": true,
+    "registration converged to the second installation and re-verified as a registered device": true,
+    "source add attests SIGNED by the registered device key": true,
+    "signed attribution names the registered key and disclaims human identity": true,
+    "attestation ledger retains the source event under the registered key with healthy inspection": true,
+    "pointer archive attests signed as well (archive event attested under the registered key)": true,
+    "both source attestations converged and re-verified on the second installation (healthy, zero invalid records)": true
+  },
+  "passed": true,
+  "primaryVersion": "0.1.29",
+  "secondaryVersion": "0.1.29",
+  "baseline": {
+    "deviceCount": 0,
+    "attestationCount": 0
+  },
+  "directoryBefore": "PROJECT DEVICES | 0 signed device keys registered in shared project state. | Register this device in project | Registration is explicit and shares this installation's stable public fingerprint and self-reported name in project state. The fingerprint can correlate this installation across projects wh",
+  "startedUnregistered": true,
+  "registeredKeyId": "ed25519-sha256:GT8wmda-D_s7DP4Rc1giPi6qYfh1SRwWzxRiECxsd0s",
+  "registeredFingerprint": "GT8wmda-D_s7",
+  "addAttribution": "Source change signed by registered device key GT8wmda-D_s7… — an installation key, not a person.",
+  "sourceId": "302b194b-b74f-4373-b8ed-a9cb05749da1",
+  "secondaryAttestationCount": 2
+}

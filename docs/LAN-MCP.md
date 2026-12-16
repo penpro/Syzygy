@@ -161,6 +161,13 @@ Both harnesses reserve agent and control ports independently, wait for both list
 only their owned child handles before a checked `taskkill` fallback, wait for agent exit, and close
 the coordinator through stdin. A discarded Windows termination failure is a test failure; success
 must return to the command prompt rather than merely printing JSON and leaving a process alive.
+The packaged-UI waves build on the same control plane from committed drivers:
+`scripts/packaged-ui-cdp.mjs` (real pointer/keyboard events over the loopback WebView2 debugger),
+`scripts/packaged-wave-lib.mjs` (MCP attach, routed `lan_call`, heartbeat polling, evidence
+contract), and `scripts/packaged-update-via-cdp.mjs` (the product's own disclosed in-app update).
+See `docs/DEVELOPMENT.md` § "Packaged-UI wave harness" for the launch/tunnel procedure; wave
+scripts such as `scripts/packaged-wave16-device-registration.mjs` compose these.
+
 The physical `--mutate` gate first reads the exact shared-title guards, renames from the primary and
 waits for the secondary projection, proves an old guard is rejected, renames back through the
 secondary and waits for the primary, then restores the original title. It additionally creates one

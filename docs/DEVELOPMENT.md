@@ -733,6 +733,30 @@ rejects a stale follow-up write. It prints content-free booleans and counts and 
 heartbeat and two-minute absolute deadline in addition to the outer watchdog. A passing
 synthetic or single-profile test never substitutes for this two-installed-profile gate.
 
+## Packaged-UI wave harness (two physical installations)
+
+The decisive packaged waves (the `PACKAGED-UI-WAVE*` run records) now run from committed scripts
+instead of ad-hoc drivers. `scripts/packaged-ui-cdp.mjs` drives the installed app's WebView2 over
+the loopback Chrome DevTools Protocol with REAL `Input.dispatchMouseEvent`/`dispatchKeyEvent`
+events — decisive product actions are real pointer and keyboard input, never synthesized DOM
+events. `scripts/packaged-wave-lib.mjs` carries the shared plumbing: the stdio MCP session against
+`scripts/lan-mcp-host.mjs`, routed `lan_call` with fail-closed remote error surfacing, heartbeat
+polling, and the evidence contract (`docs/audits/runs/<NAME>.json` on pass, `<NAME>.FAILED.json`
+on failure, never both). `scripts/packaged-update-via-cdp.mjs` drives the product's own disclosed
+in-app updater (manual check → signed download → self-relaunch; the dying CDP session is the
+relaunch signal, confirmed by the installed exe's ProductVersion).
+
+Procedure: launch the installed app with
+`$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9333'` before
+`Start-Process`; the debugger listens on loopback only. On the second machine do the same through
+a scheduled task (SSH reaps direct children) and reach the port through an SSH tunnel
+(`ssh -N -L 9334:127.0.0.1:9333 <host>`); if the second GUI's supervised agent is not running, the
+documented diagnostic `--lan-agent` command (also as a scheduled task) joins it to the
+coordinator. A wave script takes the primary CDP port and the coordinator listen address, asserts
+its ledger with content-free booleans, and writes its run record itself. Each wave keeps the rule
+above: the second installation is reached only through the encrypted LAN control plane, and a
+passing synthetic or single-profile run never substitutes for the two-installation gate.
+
 ## Headless remote-provider boundary proof
 
 Run the remote-provider transport checks without a real API key or internet access:

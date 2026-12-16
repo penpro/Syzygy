@@ -944,9 +944,28 @@ installation appended its own citation through the revision-guarded document wri
 panel's live count rose to `cited 2×` from a remote edit; and a pointer archive converged back as
 a recoverable archived record with both events intact. This closes the sources lane's last open
 follow-up. Registering installation devices in shared projects so source attestations can sign
-(rather than fail closed) remains general attestation-lane hardening, not a sources gap.
+(rather than fail closed) was verified physically the next day (see 2026-12-16 below).
 
 
+
+## 2026-12-16 — shared-project device registration verified; source attestations sign
+
+Wave 15 recorded its attestations honestly unsigned because the proof project had no registered
+devices — the product's registration flow existed but had never been physically exercised. Wave 16
+(`docs/audits/runs/PACKAGED-UI-WAVE16-DEVICE-REGISTRATION-2026-12-16.json`, nine checks, all
+passed) closed that: on a fresh Drive-shared project whose directory showed zero registered keys, a
+real CDP pointer click on the product's "Register this device in project" control stored the
+installation's Ed25519 key as an unconflicted registered-device record; the registration converged
+to the second physical installation and independently re-verified there; a typed-and-clicked source
+add then attested SIGNED — the panel attribution named the registered key fingerprint and
+disclaimed human identity ("an installation key, not a person") — with the attestation retained in
+a healthy ledger under that key; a pointer archive attested its own event too; and both signed
+attestations converged to the second installation, whose inspection re-resolved the live event
+hashes and re-verified them with zero invalid records. The wave also promoted the packaged-UI
+harness into the repository (`scripts/packaged-ui-cdp.mjs`, `scripts/packaged-wave-lib.mjs`,
+`scripts/packaged-update-via-cdp.mjs`, `scripts/packaged-wave16-device-registration.mjs`), so
+future waves run from committed, documented drivers — see `docs/DEVELOPMENT.md` § "Packaged-UI
+wave harness".
 
 ## Current completion snapshot
 

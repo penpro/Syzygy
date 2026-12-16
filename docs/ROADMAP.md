@@ -984,6 +984,22 @@ Drive provider — recorded as a harness-sequencing note, not a product defect. 
 catalog latency and real-Drive update/title compaction plus interruption repair remain the lane's
 open evidence.
 
+## 2026-12-16 — large-account catalog latency measured at a 24-project live catalog
+
+`scripts/drive-catalog-latency-harness.mjs`
+(`docs/audits/runs/DRIVE-CATALOG-LATENCY-2026-12-16.json`, five checks, all passed) grew the live
+Drive workspace from 12 to 24 shared projects through the product's own guarded share flow, then
+measured the supervised reads on both physical installations: five timed samples each of the
+shared-project catalog (~3.4-4.5 s) and the explicit discovery inspection (~3.1-3.6 s) on the
+primary, and the full identity set converging to and listing identically from the second
+installation (~4.6 s) — every read inside the 12-second Rust cancellation deadline, complete and
+untruncated (the diagnostic bound is 200). Share cost at this scale stayed ~5-7 s with one
+quota-shaped fail-closed transient; rapid-fire sharing saturates Drive's per-minute quota and fails
+closed with a sanitized error, so the harness paces shares 15 seconds apart. Honest scope: this
+measures a 24-project catalog, not a multi-hundred-project account, and the 200-project truncation
+bound remains unexercised. Real-Drive update/title compaction plus interruption repair stays the
+lane's open evidence.
+
 ## Current completion snapshot
 
 The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are
@@ -1045,8 +1061,9 @@ collaborators are not required to download large project folders.
    capability contract. A real two-client loopback harness proves relay restart, partition
    convergence, awareness propagation, stale-presence cleanup, and process reaping without claiming
    relay persistence. The packaged two-install Drive convergence/reconciliation/title harness was
-   rerun and recorded on the signed 0.1.29 installs on 2026-12-16 (see below). Next: large-account
-   catalog latency, and real-Drive update/title compaction plus interruption repair. WebSocket bindings now persist through store v7; explicit advanced product
+   rerun and recorded on the signed 0.1.29 installs on 2026-12-16 (see below), and large-account
+   catalog latency was measured the same day at a 24-project live catalog (see below). Next:
+   real-Drive update/title compaction plus interruption repair. WebSocket bindings now persist through store v7; explicit advanced product
    controls create/join/leave bounded v1 legacy, v2 managed-member, v3 expiring/rotatable bearer,
    and v4 device-bound invitations; connection state is visible, offline
    archives redact the live binding, CSP/network copy is activated, and a real relay harness proves

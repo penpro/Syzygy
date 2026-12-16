@@ -1,0 +1,55 @@
+{
+  "runDate": "2026-12-16T13:04:38.971Z",
+  "runId": "hfoj5ydr",
+  "mode": "drive-catalog-latency-at-scale",
+  "environment": "Two physical Windows installations on the signed 0.1.29 builds; live Google Drive workspace on the production OAuth consent screen; catalog grown through the product's own guarded share flow; reads supervised by the 12-second Rust cancellation deadline with eight project-detail requests per root and serial roots.",
+  "checks": {
+    "catalog grew to at least 24 shared projects": true,
+    "diagnostic reports the full catalog without truncation (bound is 200)": true,
+    "every filler project is present in the at-scale catalog (completeness)": true,
+    "every supervised read completed inside the 12-second cancellation deadline (a breach fails closed with a sanitized error instead of returning)": true,
+    "both installations list the identical shared-project identity set at scale": true
+  },
+  "passed": true,
+  "baseline": {
+    "projectCount": 12,
+    "catalogMs": 3062,
+    "discoveryMs": 2436
+  },
+  "fillerProjectsCreated": 12,
+  "shareMs": {
+    "samples": 12,
+    "minMs": 4756,
+    "maxMs": 25364,
+    "meanMs": 6916
+  },
+  "quotaRetriesDuringGrowth": 1,
+  "atScale": {
+    "projectCount": 24,
+    "workspaceCount": 1,
+    "skippedRootCount": 0,
+    "truncated": false,
+    "primaryCatalogMs": {
+      "samples": 5,
+      "minMs": 3413,
+      "maxMs": 4484,
+      "meanMs": 3826
+    },
+    "primaryDiscoveryMs": {
+      "samples": 5,
+      "minMs": 3078,
+      "maxMs": 3646,
+      "meanMs": 3387
+    }
+  },
+  "secondary": {
+    "projectCount": 24,
+    "catalogMs": {
+      "samples": 1,
+      "minMs": 4632,
+      "maxMs": 4632,
+      "meanMs": 4632
+    }
+  },
+  "fillerTitlePrefix": "Catalog scale proof NN mxq57517"
+}

@@ -243,8 +243,14 @@ an indefinitely pending future, verifies that cancellation drops its work, and c
 retry error. A compile-time assertion keeps the catalog deadline below the live automation bridge's
 15-second response budget; MCP derives its 20-second socket read budget from that bridge constant.
 The structural audit locks all of those production call sites and constants. This proves bounded
-cancellation and wiring without a credential; large-account Drive quota/latency behavior remains a
-real-Drive evidence gap.
+cancellation and wiring without a credential. Real-Drive behavior at a larger catalog was recorded
+on 2026-12-16 (`docs/audits/runs/DRIVE-CATALOG-LATENCY-2026-12-16.json`,
+`scripts/drive-catalog-latency-harness.mjs`): the live workspace was grown to 24 shared projects
+through the product's own guarded share flow, every supervised catalog and discovery read
+completed in ~3-4.5 seconds — inside the 12-second deadline — with full completeness and no
+truncation on both physical installations, and rapid-fire shares hit Drive's per-minute quota and
+failed closed with a sanitized error (a 15-second cadence is sustainable). The 200-project
+truncation bound and multi-hundred-project accounts remain unexercised.
 
 Portable archives are covered by `projectArchive.test.ts` and
 `ProjectArchiveControls.ui.test.ts`. The domain fixture exports the exact Yjs state, reopens every

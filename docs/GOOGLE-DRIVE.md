@@ -265,7 +265,7 @@ typed Sheet action is exposed by v0.1.7.
   named-tab selection, structural edits, and conflict-aware revision controls are not yet exposed.
 - The restricted Google scope requires consent-screen configuration and public verification.
 - Existing v0.1.4 grants must be re-linked once. The reauthorized primary Windows test account
-  passed the native-file Drive→local-model harness on 2026-07-14; S-01 remains
-  `implemented_unverified` pending the planned second-account/second-install reproduction.
+  passed the native-file Drive→local-model harness on 2026-07-14, and the reproduction passed on
+  2026-10-29 (`docs/audits/runs/DRIVE-LIVE-2026-10-29.json`), so S-01 is `verified`.
 - Refresh-token revocation (user revokes in Google account) surfaces as errors on next
   call → the UI should offer re-link (currently: unlink + link manually).

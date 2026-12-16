@@ -85,8 +85,12 @@ responsible for web access it does not have.
 
 The reauthorized primary Windows account passed the live harness against a collaborator-created
 native Google file. The model returned the redacted canary from direct Drive evidence without a
-mirror. Evidence: `docs/audits/runs/DRIVE-LIVE-2026-07-14.json`. S-01 remains
-`implemented_unverified` until the planned second-account/second-install reproduction passes.
+mirror. Evidence: `docs/audits/runs/DRIVE-LIVE-2026-07-14.json`. S-01 remained
+`implemented_unverified` until the planned reproduction passed.
+
+### Validation update — 2026-10-29
+
+The reproduction passed (`docs/audits/runs/DRIVE-LIVE-2026-10-29.json`); S-01 is `verified`.
 
 ## Falsification tests
 

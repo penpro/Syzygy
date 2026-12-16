@@ -256,9 +256,10 @@ requires import with no current project, disables export before the live documen
 announces errors. `scenarioArchiveGraph.test.ts` is the additional P-22 gate: a four-node,
 two-level graph with ordered turn/revision content must survive archive decoding, local persistence,
 and disconnected IndexedDB reopen exactly, while a missing-parent integrity failure must remain
-visible rather than being laundered by import. This is engine-free, fake-IndexedDB evidence; P-22
-and S-04 remain `implemented_unverified` until packaged two-install interaction is reproduced.
-Evidence: `docs/audits/runs/SCENARIO-BRANCH-ARCHIVE-2026-07-19.json`.
+visible rather than being laundered by import. This is engine-free, fake-IndexedDB evidence; the
+packaged two-install interaction that completes P-22 and S-04 to `verified` passed on 2026-12-05
+(`docs/audits/runs/DUAL-PACKAGED-UI-WAVE8-2026-12-05.json`).
+Headless evidence: `docs/audits/runs/SCENARIO-BRANCH-ARCHIVE-2026-07-19.json`.
 
 The editor structure slice is covered by `ResearchEditorFormatting.test.ts`,
 `editorStructure.test.ts`, `ResearchTableOfContents.ui.test.ts`, `PolicyBlockNode.test.ts`,

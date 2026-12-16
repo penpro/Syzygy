@@ -203,8 +203,7 @@ relay separately has explicit operator enrollment, signed installation-key roles
 connection proofs, and a second action-bound signature for device-administered exact-revision room
 membership. A repeatable exact-binary five-client partition/reconnect soak passes. The decisive physical gate passed on 2026-11-06: live two-client awareness appeared on both installed applications over a LAN relay joined through the real product controls, and presence cleaned up without ghosts when one install left (WEBSOCKET-PHYSICAL-WAVE7-2026-11-06.json), so P-11 is verified. Shared-directory approval, propagated identity revocation, device-key rotation/recovery, and presence-proof replay rejection remain roadmap hardening. Exact retained-event signing now
 covers all twelve named research-event domains, including immutable full single-provider review
-archives, so
-P-11 is `implemented_unverified`.
+archives, completing the signing surface around the verified P-11 presence gate.
 
 
 P-04 now has a Penumbra-original typed Yjs domain service and deterministic headless evidence for
@@ -223,8 +222,10 @@ restore now replaces exact semantic blocks and appends a new current-head child 
 transaction with rollback evidence. P-27's decisive two-install gate passed physically on
 2026-11-06: three content-addressed versions saved and restored across both installs with full
 history retained on each (`LEDGER-WAVE1-2026-11-06.json`), so P-27 is `verified`. P-23
-(display-name-change attribution) was not physically exercised and stays
-`implemented_unverified`; branch reconciliation, crash-durability injection, and archive
+(display-name-change attribution) passed its packaged two-install gate on 2026-11-06 — a
+pre-rename save kept its original display name after a product save under the new name, with one
+stable participant identity on both installs (`PACKAGED-UI-WAVE3-2026-11-06.json`) — so it is
+`verified`; branch reconciliation, crash-durability injection, and archive
 interchange remain roadmap hardening.
 
 P-14/P-15 now have a Penumbra-original collaborative scenario domain and engine-free product
@@ -380,9 +381,9 @@ calls, object growth, storage, and latency.
 collaborator-created Google Doc from the same app-created folder. ADR-0001 records the evidence,
 Picker comparison, restricted-scope/verification burden, explicit re-link requirement, and the
 selected-folder application boundary. The reauthorized Drive→local-model harness passed on
-2026-07-14 against a collaborator-created native Google file. S-01 is now
-`implemented_unverified`; a second-account/second-install reproduction is still required before
-the capability becomes `verified`.
+2026-07-14 against a collaborator-created native Google file. S-01 became `verified` on
+2026-10-29 when the live gate was reproduced
+(`docs/audits/runs/DRIVE-LIVE-2026-10-29.json`).
 
 ### AI task contract
 
@@ -491,8 +492,9 @@ MCP, appends a complete Yjs snapshot, then moves at most 200 already-applied upd
 into a recoverable sibling folder with eight-way bounded concurrency. Unknown concurrent and failed
 moves stay active. Headless tests prove clean-install reconstruction, concurrent retention, partial
 retry, and replacement-provider lifecycle; Rust proves the bounded plan. Real-Drive interrupted-run,
-quota/latency, archive-retention, and packaged two-install evidence remain open, so the affected
-capabilities stay `implemented_unverified`.
+quota/latency, archive-retention, and packaged two-install compaction evidence remain open as
+roadmap hardening (see ROADMAP "Next"); the capability ledger itself carries no
+`implemented_unverified` entries — all 42 are `verified`.
 
 S-02 is verified: wave 13 (`docs/audits/runs/PACKAGED-UI-WAVE13-2026-12-05.json`) armed a
 stale-mirror tripwire in the signed 0.1.28 install — every local mirror file backdated so any
@@ -1011,10 +1013,11 @@ hardening.
 
 S-06 is verified: beyond the strict versioned manifest (now nine boundaries), matching Settings/onboarding/update copy, the production-source URL-origin classifier, adversarial unknown-field/missing-copy/unlisted-origin fixtures, and the sanitized committed proof, wave 12 (`docs/audits/runs/PACKAGED-UI-WAVE12-2026-12-05.json`) traced the signed 0.1.28 install's actual egress through a logging CONNECT relay (host:port only, no TLS interception) with an independent CDP webview witness: boot, a full local research workflow, and a real bundled-engine generation each produced zero remote connections, and the manual disclosed update check produced exactly the documented updates boundary (github.com plus the release-assets.githubusercontent.com CDN host, an observed-drift finding now listed in the manifest). The manifest is available through MCP. The verification does not claim cross-platform packet capture, DNS/CDN pinning, third-party SDK payload inspection, or paid-provider live compatibility; OS and WebView2-runtime background traffic is outside both witnesses, as the limitations state.
 
-Status snapshot on 2026-07-20: the 42-row ledger has 42 `implemented_unverified`, 0 `planned`,
-and 0 `verified` capabilities. The shipped local editor, Drive research path, local engine, and MCP
-pilot are meaningful foundations, but none substitutes for the decisive two-install, convergence,
-portable-archive, workflow, accessibility, and adversarial gates below. MCP setup/onboarding is
+Status snapshot on 2026-07-20 was 42 `implemented_unverified`, 0 `planned`, 0 `verified`; as of
+2026-12-05 all 42 ledger capabilities are `verified` (`docs/audits/CAPABILITIES.json`, and the
+completion snapshot in `docs/ROADMAP.md`). The shipped local editor, Drive research path, local
+engine, and MCP pilot were meaningful foundations, but none substituted for the decisive
+two-install, convergence, portable-archive, workflow, accessibility, and adversarial gates below. MCP setup/onboarding is
 tracked as enabling infrastructure rather than inflating the product-capability count.
 
 Do not use the web port or upstream source as an implementation input. First:

@@ -79,9 +79,12 @@ operations by folder ID and descendant enumeration. This is an application contr
 permission boundary; see ADR-0001. Any new Drive command must prove that it cannot operate outside
 the selected tree or must receive a separate explicit review.
 
-S-06 now has a reproducible source/copy/origin trace in `NETWORK-BOUNDARIES.json` and a sanitized
-proof artifact. It is `implemented_unverified`, not `verified`: cross-platform OS packet capture,
-dynamic DNS/CDN inspection, third-party SDK payload capture, and paid-provider live calls remain open.
+S-06 has a reproducible source/copy/origin trace in `NETWORK-BOUNDARIES.json`, a sanitized proof
+artifact, and — since wave 12 on 2026-12-05 — a physical egress trace of the signed install through
+a logging CONNECT relay with an independent CDP witness
+(`docs/audits/runs/PACKAGED-UI-WAVE12-2026-12-05.json`), so it is `verified`. Cross-platform OS
+packet capture, dynamic DNS/CDN inspection, third-party SDK payload capture, and paid-provider
+live calls remain open as stated limitations, not as status blockers.
 
 ## Evidence still required
 

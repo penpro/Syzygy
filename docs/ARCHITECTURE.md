@@ -600,8 +600,12 @@ in peer-namespaced discussions buckets. Disconnected results coexist; hostile or
 fails closed. `HeuristicWorkspace.tsx` and `HeuristicChecker.tsx` keep manual rules/examples usable
 with AI off and display rationale, residual uncertainty, verified spans, and route provenance.
 Research inspection returns only result counts and integrity, omitting all bodies and citations.
-Authenticated identity, semantic/model quality, live paid-provider proof, and packaged two-install
-interaction are not claimed.
+Packaged-product interaction passed on 2026-12-05 (wave 10,
+`docs/audits/runs/PACKAGED-UI-WAVE10-2026-12-05.json`): a live local check through the installed
+product landed one shared verdict with rationale, uncertainty, and citation spans the harness
+re-verified against the exact policy snapshot, and cancellation added no shared result.
+Authenticated identity, semantic/model quality, live paid-provider proof, and a two-install
+convergence pass for checker results are still not claimed.
 
 `scenarioEvaluation.ts` owns a strict handled/unhandled/uncertain contract over one verified
 immutable policy version and one exact scenario revision. `scenarioEvaluationRuntime.ts` binds
@@ -926,4 +930,4 @@ installation, permission-grant UI, capability-bearing WIT, or direct mutation au
 
 Every network-active feature has one entry in `docs/audits/NETWORK-BOUNDARIES.json`: default state, human activation, destination origins/routes, payload classes, credential handling, implementation anchors, matching product copy, and evidence. `scripts/network-boundary-harness.mjs` strictly validates that contract, walks production TypeScript/TSX/Rust/Tauri configuration, and fails on any unclassified literal origin. The sanitized proof records source path/line, origin, feature classification, and source hashes only—never a URL credential, path, query, fragment, request body, or source body.
 
-The contract is embedded in `syzygy_platform_contracts`. This closes the reproducible source/copy evidence slice only. It does not replace Windows/macOS/Linux packet capture, DNS/CDN observation, third-party SDK wire inspection, or opt-in live-provider canaries, so S-06 remains `implemented_unverified`.
+The contract is embedded in `syzygy_platform_contracts`. This closes the reproducible source/copy evidence slice. S-06 was verified on 2026-12-05 by wave 12 (`docs/audits/runs/PACKAGED-UI-WAVE12-2026-12-05.json`): the signed install's actual egress traced through a logging CONNECT relay with an independent CDP witness — zero remote connections across boot, a full local research workflow, and a real bundled-engine generation, and exactly the documented updates boundary on a manual disclosed check. That verification still does not claim cross-platform packet capture, DNS/CDN pinning, third-party SDK payload inspection, or paid-provider live calls; those remain stated limitations.

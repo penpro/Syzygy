@@ -1,6 +1,7 @@
 //! Syzygy Tauri backend. Domain logic lives in the modules below; this file wires up
 //! state and command handlers. The persisted frontend preference owns engine startup.
 mod automation;
+mod child_lifetime;
 pub mod collaboration_device_trust;
 pub mod collaboration_identity;
 pub mod collaboration_relay_membership;
@@ -33,7 +34,7 @@ use state::{Downloads, Engine, Granted, KnowledgeCache, MainModel, VisionEngine}
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 use tauri::Manager;
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -66,6 +67,14 @@ pub fn run() {
                 // directory must not prevent the primary desktop workspace from opening.
                 log::warn!("Live MCP bridge unavailable: {error}");
             }
+            {
+                // A session that crashed or was force-ended before engines were bound to the app's
+                // lifetime may have left a model loaded. Stop only engines whose Syzygy is gone.
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    engine::reclaim_leftover_engines(&handle);
+                });
+            }
             if let Err(error) = collaboration_relay_runtime::start_saved(app.handle()) {
                 // Hosting is opt-in. Invalid saved settings must never block the local workspace.
                 log::warn!("App-managed collaboration relay unavailable: {error}");
@@ -83,54 +92,32 @@ pub fn run() {
         .on_window_event(|window, event| {
             match event {
                 tauri::WindowEvent::CloseRequested { api, .. } => {
-                    // This callback is synchronous. Do not let the window disappear until Windows
-                    // confirms llama-server exited and released its loaded DLLs/listener.
-                    if let Err(error) = engine::shutdown_engine_state(window.app_handle()) {
+                    // This callback is synchronous. Normally the window disappears only after
+                    // Windows confirms llama-server exited and released its DLLs and listener.
+                    // If that cannot be confirmed the user is asked, never trapped: on Windows
+                    // every helper is in this process's kill-on-close job and ends as it exits.
+                    let app = window.app_handle().clone();
+                    if let Err(error) = engine::shutdown_engine_state(&app) {
                         api.prevent_close();
-                        log::error!(
-                            "Syzygy stayed open because local AI did not finish shutting down: {error}"
+                        log::error!("Local AI did not confirm shutdown at close: {error}");
+                        offer_close_anyway(
+                            &app,
+                            "Local AI did not finish closing",
+                            format!("Syzygy could not confirm that local AI stopped.\n\n{error}"),
                         );
-                        window
-                            .app_handle()
-                            .dialog()
-                            .message(format!(
-                                "Syzygy is still open because local AI did not release its resources. Try closing again.
-
-{error}"
-                            ))
-                            .title("Local AI did not finish closing")
-                            .kind(MessageDialogKind::Error)
-                            .show(|_| {});
                     } else {
-                        let mut service_errors = Vec::new();
-                        if let Err(error) = lan_runtime::shutdown(window.app_handle()) {
-                            service_errors.push(format!("Developer connection: {error}"));
-                        }
-                        if let Err(error) = lan_dev_coordinator::shutdown(window.app_handle()) {
-                            service_errors.push(format!("Developer host: {error}"));
-                        }
-                        if let Err(error) =
-                            collaboration_relay_runtime::shutdown(window.app_handle())
-                        {
-                            service_errors.push(format!("Research relay: {error}"));
-                        }
+                        let service_errors = shutdown_background_services(&app);
                         if service_errors.is_empty() {
-                            automation::cleanup(window.app_handle());
+                            automation::cleanup(&app);
                         } else {
                             api.prevent_close();
                             let details = service_errors.join("\n");
-                            log::error!("Syzygy stayed open because a collaboration background service did not finish shutting down: {details}");
-                            window
-                                .app_handle()
-                                .dialog()
-                                .message(format!(
-                                    "Syzygy is still open because a collaboration background service did not release its process or listener. Try closing again.
-
-{details}"
-                                ))
-                                .title("Collaboration service did not finish closing")
-                                .kind(MessageDialogKind::Error)
-                                .show(|_| {});
+                            log::error!("A collaboration background service did not confirm shutdown at close: {details}");
+                            offer_close_anyway(
+                                &app,
+                                "Collaboration service did not finish closing",
+                                format!("Syzygy could not confirm that a collaboration background service released its process or listener.\n\n{details}"),
+                            );
                         }
                     }
                 }
@@ -262,4 +249,50 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+/// Stop the opt-in collaboration services, returning a line per service that did not confirm.
+fn shutdown_background_services(app: &tauri::AppHandle) -> Vec<String> {
+    let mut errors = Vec::new();
+    if let Err(error) = lan_runtime::shutdown(app) {
+        errors.push(format!("Developer connection: {error}"));
+    }
+    if let Err(error) = lan_dev_coordinator::shutdown(app) {
+        errors.push(format!("Developer host: {error}"));
+    }
+    if let Err(error) = collaboration_relay_runtime::shutdown(app) {
+        errors.push(format!("Research relay: {error}"));
+    }
+    errors
+}
+
+/// A failed shutdown check must never leave the user with a window that cannot close.
+fn offer_close_anyway(app: &tauri::AppHandle, title: &str, problem: String) {
+    let consequence = if cfg!(windows) {
+        "If you close anyway, Windows stops the local AI and collaboration helpers this window started as Syzygy exits."
+    } else {
+        "If you close anyway, a helper process this window started may keep running until you end it."
+    };
+    let app = app.clone();
+    app.dialog()
+        .message(format!("{problem}\n\n{consequence}"))
+        .title(title)
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            "Close anyway".into(),
+            "Keep open".into(),
+        ))
+        .show({
+            let app = app.clone();
+            move |close| {
+                if !close {
+                    return;
+                }
+                for error in shutdown_background_services(&app) {
+                    log::error!("Closing anyway; {error}");
+                }
+                automation::cleanup(&app);
+                app.exit(0);
+            }
+        });
 }

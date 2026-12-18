@@ -102,6 +102,7 @@ pub(crate) fn spawn_engine(app: &tauri::AppHandle, model: &Path) -> Option<Child
     }
     match cmd.spawn() {
         Ok(child) => {
+            crate::child_lifetime::bind_to_app_lifetime(&child, "Local AI");
             println!("[engine] started (pid {}) on {model:?}", child.id());
             Some(child)
         }
@@ -193,17 +194,61 @@ fn engine_port_accepts_connections() -> bool {
     TcpStream::connect_timeout(&address, PORT_PROBE_TIMEOUT).is_ok()
 }
 
-pub(crate) fn wait_for_engine_port_release() -> Result<(), String> {
+fn wait_for_engine_port_release() -> bool {
     let deadline = Instant::now() + PORT_RELEASE_TIMEOUT;
     while engine_port_accepts_connections() {
         if Instant::now() >= deadline {
-            return Err(format!(
-                "Local AI port {LLAMA_PORT} is still accepting connections after shutdown. Another llama-server process may still be running."
-            ));
+            return false;
         }
         std::thread::sleep(PROCESS_POLL_INTERVAL);
     }
-    Ok(())
+    true
+}
+
+/// Serializes leftover-engine reclaim between startup, the switch, and window close.
+static RECLAIM: Mutex<()> = Mutex::new(());
+
+/// Stop Syzygy engines that no open Syzygy window owns: a session that crashed or was force-ended
+/// before engines were bound to the app's lifetime leaves its model loaded with no handle to it.
+/// Matching is by exact engine executable path and dead parent, never by process name.
+pub(crate) fn reclaim_leftover_engines(
+    app: &tauri::AppHandle,
+) -> crate::child_lifetime::ReclaimReport {
+    let _guard = RECLAIM.lock().unwrap_or_else(|error| error.into_inner());
+    let Some(exe) = llama_server_path(app) else {
+        return Default::default();
+    };
+    let report = crate::child_lifetime::reclaim_orphans(&exe);
+    if !report.stopped.is_empty() {
+        log::info!("Stopped leftover local AI process(es) {:?}", report.stopped);
+    }
+    for failure in &report.failures {
+        log::warn!("{failure}");
+    }
+    report
+}
+
+/// After this app's own engines are stopped, make the local AI port free: reclaim leftover Syzygy
+/// engines if the port is still answering, then prove the listener is gone.
+pub(crate) fn release_engine_port(app: &tauri::AppHandle) -> Result<(), String> {
+    if wait_for_engine_port_release() {
+        return Ok(());
+    }
+    let report = reclaim_leftover_engines(app);
+    if wait_for_engine_port_release() {
+        return Ok(());
+    }
+    if let Some(pid) = report.other_instances.first() {
+        return Err(format!(
+            "Local AI is running in another open Syzygy window (process {pid}). Turn local AI off there or close that window first."
+        ));
+    }
+    if !report.failures.is_empty() {
+        return Err(report.failures.join(" "));
+    }
+    Err(format!(
+        "Local AI port {LLAMA_PORT} is in use by another program, not by Syzygy. Close that program to free the port."
+    ))
 }
 
 pub(crate) fn stop_text_engine(app: &tauri::AppHandle) -> Result<ProcessShutdownReport, String> {
@@ -233,7 +278,7 @@ pub(crate) fn shutdown_engine_state(
         return Err(failures.join(" "));
     }
 
-    wait_for_engine_port_release()?;
+    release_engine_port(app)?;
     *app.state::<MainModel>()
         .0
         .lock()
@@ -359,7 +404,7 @@ pub fn start_engine(app: tauri::AppHandle, filename: String) -> Result<(), Strin
     }
     stop_text_engine(&app)?;
     stop_vision_engine(&app)?;
-    wait_for_engine_port_release()?;
+    release_engine_port(&app)?;
     *app.state::<MainModel>()
         .0
         .lock()

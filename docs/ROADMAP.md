@@ -1046,6 +1046,36 @@ project keeps the old one and goes offline. The live provider is keyed only by r
 room, so it is not rebuilt when the credential changes. Local edits and the signed decision are
 kept, and reopening the project reconnects and synchronizes them.
 
+## 2026-12-18 — fixed: local AI could not be unloaded and the app would not close
+
+Reported by Wes on the installed 0.1.29 app: the **LOCAL AI** switch did not unload the model, and
+closing the window was refused with "Local AI did not finish closing". The running `llama-server`
+had been started by an earlier Syzygy process that no longer existed (most likely the one
+`scripts/drive-compaction-repair-harness.mjs` force-ended on purpose; a crash or Task Manager does
+the same). Each window only knew the engines it had started itself, but the shutdown check waited
+for the engine's port to close, so a leftover engine blocked the switch, model changes, and closing.
+
+The fix, on `main` after 0.1.30 and shipping in the next release:
+
+- On Windows every helper process Syzygy starts (text and vision engines, the app-managed relay,
+  the LAN connection, the developer network, the LAN agent's local MCP) joins a kill-on-close job
+  object, so Windows ends it when Syzygy exits for any reason.
+- At startup, and whenever the port is still busy after Syzygy's own engines stop, Syzygy stops
+  leftover engines from an earlier session. It matches the exact engine executable path and
+  requires the starting Syzygy to be gone; engines of this window or of another open Syzygy window
+  are never stopped, and other programs on the port are named as such rather than killed.
+- A shutdown that cannot be confirmed no longer traps the user: closing explains the problem and
+  offers **Close anyway** or **Keep open**. The collaboration-service check uses the same prompt.
+
+Verified on a packaged build with the GPU hidden from the engine: a leftover engine with a dead
+parent was stopped at launch; force-ending the app stopped its engine and relay within 3 seconds
+and freed both ports; the switch unloaded the model; a normal close exited and stopped the relay;
+and with another program holding the port, closing showed the prompt and **Close anyway** exited
+and stopped the relay. Rust tests cover the job mechanism, the ownership rule, and an exact-path
+reclaim that leaves both this process's own engine and the same program at another path running.
+Limit: on macOS and Linux helpers are not yet tied to the app's lifetime and leftover engines are
+not reclaimed; only the **Close anyway** prompt applies there.
+
 ## Current completion snapshot
 
 The machine-readable end-goal ledger currently contains **42 capabilities**: **all 42 are

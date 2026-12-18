@@ -327,6 +327,7 @@ fn spawn_agent(
     let mut child = command
         .spawn()
         .map_err(|error| format!("Could not start the private LAN connection: {error}"))?;
+    crate::child_lifetime::bind_to_app_lifetime(&child, "The private LAN connection");
     set_telemetry_state(&telemetry, "starting", true);
     if let Some(stderr) = child.stderr.take() {
         std::thread::spawn(move || {

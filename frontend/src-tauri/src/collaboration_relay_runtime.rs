@@ -238,6 +238,7 @@ fn spawn_relay(app: &AppHandle, config: &CollaborationRelayConfig) -> Result<Chi
     let mut child = command
         .spawn()
         .map_err(|error| format!("Could not start the bundled collaboration relay: {error}"))?;
+    crate::child_lifetime::bind_to_app_lifetime(&child, "The collaboration relay");
     if let Err(error) = wait_until_ready(&mut child, address) {
         let _ = child.kill();
         let _ = child.wait();

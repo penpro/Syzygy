@@ -86,7 +86,8 @@ packaged MCP surface before succeeding.
 | Module | Owns |
 |---|---|
 | `lib.rs` | Wiring: managed state and command registration; it deliberately does not auto-start AI. |
-| `engine.rs` | Spawning/stopping llama.cpp (Vulkan), bounded process reaping and loopback-release verification, model files, VRAM detection. |
+| `engine.rs` | Spawning/stopping llama.cpp (Vulkan), bounded process reaping and loopback-release verification, leftover-engine reclaim before the port is declared busy, model files, VRAM detection. |
+| `child_lifetime.rs` | Ties every app-owned helper (text and vision engines, app-managed relay, LAN connection, developer network, the LAN agent's local MCP) to the app's lifetime: on Windows they join one kill-on-close job object, so a crash or forced end stops them too. Reclaims leftover engines only by exact engine executable path and a dead Syzygy parent; engines of this window or of another open Syzygy window are never stopped. |
 | `documents.rs` | Typst compile, document save/read, path granting (`Granted` allowlist). |
 | `knowledge.rs` | Folder knowledge: chunking granted folders, relevance retrieval. |
 | `google_auth.rs` | OAuth loopback + PKCE, collaboration-scope gate, token storage/refresh, cancel. See `GOOGLE-DRIVE.md`. |

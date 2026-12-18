@@ -214,6 +214,7 @@ impl LocalMcp {
             .stderr(Stdio::null())
             .spawn()
             .map_err(|error| format!("Could not start local Syzygy MCP: {error}"))?;
+        crate::child_lifetime::bind_to_app_lifetime(&child, "Local Syzygy MCP");
         let stdin = child
             .stdin
             .take()

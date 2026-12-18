@@ -302,6 +302,7 @@ fn spawn_coordinator(app: &AppHandle, config: &LanDevCoordinatorConfig) -> Resul
             "Could not start the developer network. Install Node.js or disable host mode: {error}"
         )
     })?;
+    crate::child_lifetime::bind_to_app_lifetime(&child, "The developer network");
     if let Some(stderr) = child.stderr.take() {
         std::thread::spawn(move || {
             for line in BufReader::new(stderr).lines().map_while(Result::ok) {

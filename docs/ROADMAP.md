@@ -1055,7 +1055,7 @@ had been started by an earlier Syzygy process that no longer existed (most likel
 the same). Each window only knew the engines it had started itself, but the shutdown check waited
 for the engine's port to close, so a leftover engine blocked the switch, model changes, and closing.
 
-The fix, on `main` after 0.1.30 and shipping in the next release:
+The fix shipped in release 0.1.31:
 
 - On Windows every helper process Syzygy starts (text and vision engines, the app-managed relay,
   the LAN connection, the developer network, the LAN agent's local MCP) joins a kill-on-close job

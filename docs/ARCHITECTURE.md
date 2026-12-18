@@ -279,7 +279,11 @@ Ed25519 connection proof; v1-v3 remain readable for compatibility. Offline archi
 deliberately redact the entire live binding. The webview CSP permits dynamic WS/WSS connections
 because endpoints are user-configured, while the application parser retains the private-plaintext
 boundary. Capabilities authorize relay operations; v4 also authenticates one self-issued enrolled
-installation key, never a person.
+installation key, never a person. Lexical's `CollaborationPlugin` builds its provider once per mount,
+so `projectTransportKey` (in `workspace/schema.ts`) is the single identity of a live connection and
+keys the editor in `WorkspaceView`. For a relay binding it covers endpoint, room, member, role,
+capability generation, enrolled device, and a non-secret fingerprint of the capability, so rotating
+this installation's own credential remounts the editor and reconnects with the new one.
 
 Live WebSocket awareness can add a schema-v2 self-signed installation proof. Rust creates one
 Ed25519 key per installation and persists its PKCS#8 private bytes only in the operating-system

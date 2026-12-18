@@ -131,6 +131,37 @@ export function normalizeWebsocketProjectBinding(
   }
 }
 
+/** FNV-1a: detects a changed capability without copying the secret into a React key. */
+function capabilityFingerprint(capability: string): string {
+  let hash = 0x811c9dc5
+  for (let index = 0; index < capability.length; index += 1) {
+    hash ^= capability.charCodeAt(index)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return (hash >>> 0).toString(36)
+}
+
+/**
+ * Identity of one live relay connection. The provider signs and sends the member credential
+ * only when it connects, so anything that changes what it would send (a rotated capability,
+ * a new generation, a re-enrolled device, a changed role) must produce a new key; the editor
+ * is remounted on a new key and the provider reconnects with the current credential.
+ */
+export function websocketConnectionKey(binding: WebsocketProjectBinding): string {
+  const access = binding.access
+  const credential = access
+    ? [
+      `v${access.schemaVersion}`,
+      access.memberId,
+      access.role,
+      access.schemaVersion === 1 ? 'g0' : `g${access.capabilityGeneration}`,
+      access.schemaVersion === 3 ? access.deviceKeyId : 'no-device',
+      capabilityFingerprint(access.capability),
+    ].join(':')
+    : 'open'
+  return `websocket:${binding.endpoint}:${binding.roomId}:${credential}`
+}
+
 export function createWebsocketRoomId(): string {
   const bytes = new Uint8Array(32)
   globalThis.crypto.getRandomValues(bytes)

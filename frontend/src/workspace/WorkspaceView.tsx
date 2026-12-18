@@ -9,7 +9,7 @@ import { PolicyVersionRail } from './PolicyVersionRail'
 import { ProjectArchiveControls } from './ProjectArchiveControls'
 import { ScenarioWorkspace } from './ScenarioWorkspace'
 import { SourcesPanel } from './SourcesPanel'
-import type { ResearchProjectManifest } from './schema'
+import { projectTransportKey, type ResearchProjectManifest } from './schema'
 import { SharedProjectTitleControl } from './SharedProjectTitleControl'
 import { SelfHostedProjectControls } from './SelfHostedProjectControls'
 import { PluginWorkspace } from './PluginWorkspace'
@@ -74,11 +74,9 @@ export function WorkspaceView() {
   const driveShared = transport.kind === 'drive'
   const websocketShared = transport.kind === 'websocket'
   const shared = driveShared || websocketShared
-  const editorKey = transport.kind === 'drive'
-    ? project.documentId + ':drive:' + transport.workspaceId
-    : transport.kind === 'websocket'
-      ? project.documentId + ':websocket:' + transport.endpoint + ':' + transport.roomId
-      : project.documentId + ':local'
+  // Lexical's CollaborationPlugin builds its provider once per mount, so any change to the
+  // connection (transport, relay, or rotated credential) has to remount the editor.
+  const editorKey = project.documentId + ':' + projectTransportKey(transport)
 
   return (
     <section className="workspace-shell">

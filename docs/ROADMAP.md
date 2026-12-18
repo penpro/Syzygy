@@ -1044,7 +1044,29 @@ since 2026-12-05, including for the 0.1.29 release commit.
 Known issue, not fixed in 0.1.30: when a remote administrator rotates its own credential, the open
 project keeps the old one and goes offline. The live provider is keyed only by relay endpoint and
 room, so it is not rebuilt when the credential changes. Local edits and the signed decision are
-kept, and reopening the project reconnects and synchronizes them.
+kept, and reopening the project reconnects and synchronizes them. Fixed on `main` on 2026-12-18
+(next section).
+
+## 2026-12-18 — fixed: rotating your own relay credential took the project offline
+
+Any installation that rotated the credential it was itself connected with went offline until the
+project was reopened. That covered both a remote administrator and the relay host's own admin.
+The relay rejected the old capability, and the open editor never picked up the new one. Lexical's
+`CollaborationPlugin` builds its provider once per mount, and the editor was keyed only on
+endpoint and room. One `projectTransportKey` now keys the editor. For a relay binding it includes
+member, role, capability generation, enrolled device, and a non-secret fingerprint of the
+capability. A changed credential therefore remounts the editor, which reconnects with the
+credential now in the store. The signed decision is already queued to IndexedDB before the store
+changes, so the remount keeps it, exactly as reopening did.
+
+Verified on this PC with the relay host's admin rotating its own credential through the real
+**Rotate / recover** control. On the installed 0.1.29, the project showed "offline copy
+available" for the full 30-second watch. On a packaged build of the fix, the editor remounted and
+stayed live throughout, at generation 2. A store-level regression test covers the key: it changes
+for each part the provider sends or signs, not for an expiry-only change, and it never contains
+the capability itself. The test fails on the old key. The two-install relay policy gate, where a
+remote administrator rotates itself, needs this fix released to both installations before it is
+rerun.
 
 ## 2026-12-18 — fixed: local AI could not be unloaded and the app would not close
 

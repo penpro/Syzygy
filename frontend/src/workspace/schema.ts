@@ -1,5 +1,6 @@
 import {
   normalizeWebsocketProjectBinding,
+  websocketConnectionKey,
   type ManagedRelayAccess,
 } from './websocketProjectBinding'
 
@@ -9,6 +10,16 @@ export type ProjectTransportBinding =
   | { kind: 'local' }
   | { kind: 'drive'; workspaceId: string }
   | { kind: 'websocket'; endpoint: string; roomId: string; access?: ManagedRelayAccess }
+
+/**
+ * The single identity for a project's live collaboration connection. The editor is keyed on it,
+ * so a change here (including a rotated relay credential) rebuilds the provider.
+ */
+export function projectTransportKey(transport: ProjectTransportBinding): string {
+  if (transport.kind === 'drive') return `drive:${transport.workspaceId}`
+  if (transport.kind === 'websocket') return websocketConnectionKey(transport)
+  return 'local'
+}
 
 export interface ResearchProjectManifest {
   schemaVersion: typeof PROJECT_SCHEMA_VERSION

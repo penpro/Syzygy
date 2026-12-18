@@ -22,7 +22,7 @@ import {
 import { $createHeadingNode, $createQuoteNode, HeadingNode, QuoteNode } from '@lexical/rich-text'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
-import type { ResearchProjectManifest } from './schema'
+import { projectTransportKey, type ResearchProjectManifest } from './schema'
 import { createLocalProviderFactory } from './localProvider'
 import { createDriveProviderFactory } from './driveProjectProvider'
 import { createWebsocketProviderFactory } from './websocketProjectProvider'
@@ -311,11 +311,7 @@ export function ResearchEditor({ project }: { project: ResearchProjectManifest }
   const awarenessData = useMemo(() => ({
     syzygy: { schemaVersion: 1, participantId: researcherId },
   }), [researcherId])
-  const transportKey = project.transport.kind === 'drive'
-    ? `drive:${project.transport.workspaceId}`
-    : project.transport.kind === 'websocket'
-      ? `websocket:${project.transport.endpoint}:${project.transport.roomId}`
-      : 'local'
+  const transportKey = projectTransportKey(project.transport)
   const providerFactory = useMemo(
     () => project.transport.kind === 'drive'
       ? createDriveProviderFactory(project)

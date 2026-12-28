@@ -1044,10 +1044,12 @@ since 2026-12-05, including for the 0.1.29 release commit.
 Known issue, not fixed in 0.1.30: when a remote administrator rotates its own credential, the open
 project keeps the old one and goes offline. The live provider is keyed only by relay endpoint and
 room, so it is not rebuilt when the credential changes. Local edits and the signed decision are
-kept, and reopening the project reconnects and synchronizes them. Fixed on `main` on 2026-12-18
-(next section).
+kept, and reopening the project reconnects and synchronizes them. Fixed in release 0.1.32 (next
+section).
 
 ## 2026-12-18 — fixed: rotating your own relay credential took the project offline
+
+The fix shipped in release 0.1.32.
 
 Any installation that rotated the credential it was itself connected with went offline until the
 project was reopened. That covered both a remote administrator and the relay host's own admin.

@@ -198,9 +198,22 @@ separately proves Yjs state-vector equality after offline edits and reconnect.
 > also exports native Google files as read-only `.txt`/`.csv` snapshots and never pushes
 > those snapshots back as duplicate Drive files.
 
-**Design decision:** direct research reads stay remote-first. The optional local folder
-**`<Documents>/Syzygy`** is a user-triggered export/sync surface, not the source of truth and not a
-collaboration prerequisite.
+**Design decision:** direct research reads stay remote-first. The optional local folder is a
+user-triggered export/sync surface, not the source of truth and not a collaboration prerequisite.
+
+**One mirror per account and workspace.** The folder is
+**`<Documents>/Syzygy Drive/<account email>/<workspace id>`**, created by the first Sync. A
+`.syzygy-mirror.json` marker inside names its account and workspace. Sync refuses to run against a
+folder whose marker names anything else, or a folder that holds files without a marker, and the
+marker is never synced in either direction. The saved workspace choice records the account that
+made it. Linking a different account requires choosing a workspace again instead of reusing the
+previous account's workspace. Just before uploading, sync rechecks that the account and workspace
+did not change while it was pulling. Only the bound folder's own top-level files can be uploaded.
+
+Before 0.1.33 every account and workspace shared `<Documents>/Syzygy`, so files left from one
+workspace could be uploaded into another after a switch. That folder is now left exactly as it is
+and never synced. **Sync** reports it while it still holds files ("old shared folder not synced"),
+so the user can move what belongs to the current workspace by hand.
 
 `google_drive_sync_folder(name)` (two-way, last-write-wins):
 - Remote inventory via `files.list`; native Google files export as read-only `.txt`/`.csv`
@@ -223,7 +236,9 @@ collaboration prerequisite.
   **Write values** performs the remote mutation. Success copy comes from Google's response.
 - **Transcripts**: `ask_<TabName>_001.md` in Drive (name sanitized from the Ask title).
 - **☁ Sync** — manual two-way sync, flashes `✓ ⬇pulled ⬆pushed`.
-- Closing the Document modal auto-syncs when the thread folder is the mirror.
+- Closing the Document modal auto-syncs only when the thread folder is exactly the current
+  account's selected-workspace mirror (`driveMirror.ts`); any other folder, including the old
+  shared `Documents/Syzygy`, never triggers a sync.
 
 ## Headless validation
 
@@ -231,7 +246,9 @@ collaboration prerequisite.
 one visible native Google file, extracts the canary value specifically from native Google-file
 evidence rather than transcripts or a hard-coded value, sends the normal retrieved context to the
 loaded loopback model, and exits nonzero unless the answer contains the canary. Rust tests cover
-native export decoding and mirror traversal names;
+native export decoding, mirror traversal names, and mirror isolation (offline, with synthetic
+files: separate folders per account and workspace, marker refusal, legacy and other-workspace files
+never in the upload set);
 Vitest covers the final evidence-to-system-prompt boundary.
 
 `npm run test:drive-write-live` creates a temporary native Sheet in the selected workspace, writes

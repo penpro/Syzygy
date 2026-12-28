@@ -904,7 +904,8 @@ export const googleDriveProjectCompact = (
   projectId, documentId, clientId, snapshotUpdateBase64, includedUpdateIds,
 })
 
-/** The local mirror of the shared Drive folder (Documents/Syzygy), created + granted on demand. */
+/** The local mirror of the linked account's selected workspace
+ * (Documents/Syzygy Drive/<account>/<workspace id>), created + granted on demand. */
 export const googleDriveMirrorDir = (): Promise<string> => invoke('google_drive_mirror_dir')
 
 /** Result of a mirror sync pass. */
@@ -912,6 +913,8 @@ export interface DriveSyncReport {
   pulled: number
   pushed: number
   mirror: string
+  /** The pre-0.1.33 shared Documents/Syzygy folder when it still holds files; never synced. */
+  legacyMirror: string | null
 }
 
 /** Two-way sync between the Drive folder and the local mirror (last-write-wins by mtime). */

@@ -24,6 +24,7 @@ import { ExpertEditor } from './ExpertEditor'
 import { FolderGrant } from './FolderGrant'
 import { GoogleDriveButton, DRIVE_FOLDER } from './GoogleDriveButton'
 import { googleDriveSyncFolder, googleDriveAppendText, googleDriveRetrieveContext, googleDriveWriteSheetRange } from '../tauri'
+import { isCurrentDriveMirror } from '../driveMirror'
 import { logInfo } from '../log'
 import { DocumentModal } from './DocumentModal'
 import { ImageFinderModal } from './ImageFinderModal'
@@ -799,12 +800,14 @@ export function AskView() {
           }}
           onClose={() => {
             setShowDoc(false)
-            // Documents generated into the Drive mirror get pushed to Drive right away.
-            if (ask.knowledgeFolder && /[\\/]Syzygy$/.test(ask.knowledgeFolder)) {
+            // Documents generated into this workspace's own Drive mirror get pushed right away.
+            // Any other folder, including the old shared Documents/Syzygy, never triggers a sync.
+            void isCurrentDriveMirror(ask.knowledgeFolder).then((isMirror) => {
+              if (!isMirror) return
               googleDriveSyncFolder(DRIVE_FOLDER)
                 .then((r) => logInfo('drive', `Post-document sync: ⬇${r.pulled} ⬆${r.pushed}`))
                 .catch(() => {}) // failure already in the log via the invoke wrapper
-            }
+            })
           }}
         />
       )}

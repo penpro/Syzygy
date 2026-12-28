@@ -69,16 +69,53 @@ fn timed_client() -> Result<reqwest::Client, String> {
         .map_err(|error| format!("Drive HTTP client init failed: {error}"))
 }
 
+/// The persisted workspace choice, tied to the account that made it. Linking a different Google
+/// account must not silently reuse another account's workspace (or its local mirror).
+#[derive(Deserialize, Serialize)]
+struct StoredWorkspace {
+    #[serde(flatten)]
+    workspace: DriveWorkspace,
+    /// Connected account email when the workspace was chosen. Files written before
+    /// 0.1.33 lack it and are adopted by the account linked when they are next read.
+    #[serde(default)]
+    account: String,
+}
+
+fn connected_account(app: &tauri::AppHandle) -> Option<String> {
+    crate::google_auth::google_oauth_status(app.clone())
+}
+
+/// `None` when nothing is chosen or the choice belongs to another account.
+fn workspace_for_account(stored: StoredWorkspace, account: &str) -> Option<StoredWorkspace> {
+    if stored.account.is_empty() || stored.account == account {
+        Some(stored)
+    } else {
+        None
+    }
+}
+
 fn read_workspace(app: &tauri::AppHandle) -> Option<DriveWorkspace> {
     let text = std::fs::read_to_string(workspace_file(app).ok()?).ok()?;
-    serde_json::from_str(&text).ok()
+    let stored: StoredWorkspace = serde_json::from_str(&text).ok()?;
+    let account = connected_account(app)?;
+    let stored = workspace_for_account(stored, &account)?;
+    if stored.account.is_empty() {
+        // Adopt a pre-binding choice for the account that is linked now.
+        let _ = write_workspace(app, &stored.workspace);
+    }
+    Some(stored.workspace)
 }
 
 fn write_workspace(app: &tauri::AppHandle, workspace: &DriveWorkspace) -> Result<(), String> {
+    let account = connected_account(app).ok_or("Not connected to Google Drive.")?;
     let path = workspace_file(app)?;
+    let stored = StoredWorkspace {
+        workspace: workspace.clone(),
+        account,
+    };
     std::fs::write(
         path,
-        serde_json::to_string_pretty(workspace).map_err(|e| e.to_string())?,
+        serde_json::to_string_pretty(&stored).map_err(|e| e.to_string())?,
     )
     .map_err(|e| e.to_string())
 }
@@ -1028,16 +1065,161 @@ fn safe_mirror_name(name: &str) -> Result<&str, String> {
     }
 }
 
-/// The local mirror of the shared Drive folder: `<Documents>/Syzygy`, created on demand and
-/// granted so the document/knowledge commands may read and write inside it.
-#[tauri::command]
-pub fn google_drive_mirror_dir(app: tauri::AppHandle) -> Result<String, String> {
-    let dir: PathBuf = app
-        .path()
-        .document_dir()
+/// Parent of every per-workspace mirror, beside (never inside) the legacy folder so a knowledge
+/// folder pointed at either one cannot reach another workspace's files.
+const MIRROR_ROOT: &str = "Syzygy Drive";
+/// The single mirror every account and workspace shared before 0.1.33. It is left in place and
+/// never synced again: its files cannot be attributed to one workspace.
+const LEGACY_MIRROR: &str = "Syzygy";
+/// Records which account and workspace a mirror folder belongs to. Never synced either way.
+const MIRROR_MARKER: &str = ".syzygy-mirror.json";
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MirrorBinding {
+    schema_version: u32,
+    account: String,
+    workspace_id: String,
+}
+
+impl MirrorBinding {
+    fn new(account: &str, workspace_id: &str) -> Self {
+        Self {
+            schema_version: 1,
+            account: account.to_string(),
+            workspace_id: workspace_id.to_string(),
+        }
+    }
+}
+
+/// A filesystem-safe, stable folder name for an account email.
+fn account_folder(account: &str) -> String {
+    let name: String = account
+        .trim()
+        .to_lowercase()
+        .chars()
+        .map(|ch| {
+            if ch.is_ascii_alphanumeric() || "@._+-".contains(ch) {
+                ch
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let name = name.trim_matches(|ch| ch == '.' || ch == '_').to_string();
+    if name.is_empty() {
+        "unknown-account".into()
+    } else {
+        name
+    }
+}
+
+/// `<documents>/Syzygy Drive/<account>/<workspace id>`. Drive IDs are URL-safe; anything else is
+/// refused rather than sanitized, so two workspaces can never share a folder.
+fn mirror_dir_for(documents: &Path, binding: &MirrorBinding) -> Result<PathBuf, String> {
+    let id = &binding.workspace_id;
+    if id.is_empty()
+        || id.len() > 200
+        || !id
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_')
+    {
+        return Err(
+            "The selected Drive workspace has an unexpected ID; nothing was mirrored.".into(),
+        );
+    }
+    Ok(documents
+        .join(MIRROR_ROOT)
+        .join(account_folder(&binding.account))
+        .join(id))
+}
+
+/// Create the mirror folder with its marker, or confirm an existing folder belongs to exactly this
+/// account and workspace. Refuses (and so blocks every push) on any mismatch or unmarked content.
+fn ensure_mirror_binding(dir: &Path, binding: &MirrorBinding) -> Result<(), String> {
+    let refuse = || {
+        Err(format!(
+            "The mirror folder {} does not belong to the selected Drive account and workspace. \
+             Nothing was synced. Move its files out, delete the folder, and sync again.",
+            dir.display()
+        ))
+    };
+    let marker = dir.join(MIRROR_MARKER);
+    if marker.exists() {
+        let text = std::fs::read_to_string(&marker).map_err(|e| e.to_string())?;
+        return match serde_json::from_str::<MirrorBinding>(&text) {
+            Ok(found) if found == *binding => Ok(()),
+            _ => refuse(),
+        };
+    }
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    let unmarked_content = std::fs::read_dir(dir)
         .map_err(|e| e.to_string())?
-        .join("Syzygy");
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        .flatten()
+        .next()
+        .is_some();
+    if unmarked_content {
+        return refuse();
+    }
+    std::fs::write(
+        &marker,
+        serde_json::to_string_pretty(binding).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// Local files that a sync would upload: missing from Drive or newer than the Drive copy. Only the
+/// bound mirror folder's own top-level files are considered; the marker and native-file snapshots
+/// never are.
+fn push_candidates(
+    dir: &Path,
+    remote: &std::collections::HashMap<String, (String, i64)>,
+    exported_names: &std::collections::HashSet<String>,
+    slack: i64,
+) -> Result<Vec<(String, PathBuf, i64)>, String> {
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(dir).map_err(|e| e.to_string())?.flatten() {
+        let path = entry.path();
+        if !path.is_file() {
+            continue;
+        }
+        let Some(name) = path.file_name().map(|n| n.to_string_lossy().to_string()) else {
+            continue;
+        };
+        if name == MIRROR_MARKER || exported_names.contains(&name) {
+            continue;
+        }
+        let ltime = file_mtime_epoch(&path).unwrap_or(0);
+        let needs_push = match remote.get(&name) {
+            None => true,
+            Some((_, rtime)) => ltime > rtime + slack,
+        };
+        if needs_push {
+            out.push((name, path, ltime));
+        }
+    }
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(out)
+}
+
+/// The legacy shared folder, when it still holds files the user may want to move by hand.
+fn legacy_mirror_with_files(documents: &Path) -> Option<String> {
+    let dir = documents.join(LEGACY_MIRROR);
+    let has_files = std::fs::read_dir(&dir)
+        .ok()?
+        .flatten()
+        .any(|entry| entry.path().is_file());
+    has_files.then(|| dir.to_string_lossy().to_string())
+}
+
+fn documents_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    app.path().document_dir().map_err(|e| e.to_string())
+}
+
+/// Resolve, verify, and grant the mirror folder for one account and workspace.
+fn bound_mirror_dir(app: &tauri::AppHandle, binding: &MirrorBinding) -> Result<PathBuf, String> {
+    let dir = mirror_dir_for(&documents_dir(app)?, binding)?;
+    ensure_mirror_binding(&dir, binding)?;
     if let Ok(canon) = std::fs::canonicalize(&dir) {
         app.state::<crate::state::Granted>()
             .0
@@ -1045,7 +1227,26 @@ pub fn google_drive_mirror_dir(app: tauri::AppHandle) -> Result<String, String> 
             .unwrap_or_else(|e| e.into_inner())
             .insert(canon);
     }
-    Ok(dir.to_string_lossy().to_string())
+    Ok(dir)
+}
+
+/// The binding of the linked account and its saved workspace, without network access.
+fn local_mirror_binding(app: &tauri::AppHandle) -> Result<MirrorBinding, String> {
+    let account = connected_account(app).ok_or("Not connected to Google Drive.")?;
+    let workspace =
+        read_workspace(app).ok_or("Choose a Drive workspace before using its mirror folder.")?;
+    Ok(MirrorBinding::new(&account, &workspace.id))
+}
+
+/// The local mirror of the selected Drive workspace for the linked account:
+/// `<Documents>/Syzygy Drive/<account>/<workspace id>`, created on demand and granted so the
+/// document/knowledge commands may read and write inside it.
+#[tauri::command]
+pub fn google_drive_mirror_dir(app: tauri::AppHandle) -> Result<String, String> {
+    let binding = local_mirror_binding(&app)?;
+    Ok(bound_mirror_dir(&app, &binding)?
+        .to_string_lossy()
+        .to_string())
 }
 
 /// Rotation cap for transcript logs: past this, the next exchange starts `_NNN+1`.
@@ -1107,6 +1308,10 @@ pub struct SyncReport {
     pub pulled: u32,
     pub pushed: u32,
     pub mirror: String,
+    /// The pre-0.1.33 shared folder, when it still holds files. Never synced; reported so the
+    /// user can move what belongs to this workspace by hand.
+    #[serde(rename = "legacyMirror")]
+    pub legacy_mirror: Option<String>,
 }
 
 /// Two-way sync between the Drive folder and the local mirror. Last-write-wins by modified
@@ -1121,8 +1326,11 @@ pub async fn google_drive_sync_folder(
     require_collaboration_access(&app)?;
     let token = access_token(&app).await?;
     let workspace = resolve_workspace(&app, &token, &folder_name).await?;
-    let mirror = google_drive_mirror_dir(app.clone())?;
-    let mirror_path = PathBuf::from(&mirror);
+    let account = connected_account(&app).ok_or("Not connected to Google Drive.")?;
+    let binding = MirrorBinding::new(&account, &workspace.id);
+    let mirror_path = bound_mirror_dir(&app, &binding)?;
+    let mirror = mirror_path.to_string_lossy().to_string();
+    let legacy_mirror = legacy_mirror_with_files(&documents_dir(&app)?);
     let client = timed_client()?;
 
     // Remote inventory (plain files only — native Google Docs types can't download as media).
@@ -1154,6 +1362,9 @@ pub async fn google_drive_sync_folder(
             continue;
         };
         let name = safe_mirror_name(name)?;
+        if name == MIRROR_MARKER {
+            continue; // never let a Drive file replace this folder's binding record
+        }
         let mime = f["mimeType"].as_str().unwrap_or("");
         if let Some(export_as) = export_mime(mime) {
             let suffix = if export_as == "text/csv" {
@@ -1205,27 +1416,18 @@ pub async fn google_drive_sync_folder(
         }
     }
 
-    // Push: local file missing remotely, or newer than the Drive copy.
-    let entries = std::fs::read_dir(&mirror_path).map_err(|e| e.to_string())?;
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_file() {
-            continue;
-        }
-        let Some(name) = path.file_name().map(|n| n.to_string_lossy().to_string()) else {
-            continue;
-        };
-        if exported_names.contains(&name) {
-            continue;
-        }
-        let ltime = file_mtime_epoch(&path).unwrap_or(0);
-        let needs_push = match remote.get(&name) {
-            None => true,
-            Some((_, rtime)) => ltime > rtime + SLACK,
-        };
-        if !needs_push {
-            continue;
-        }
+    // Push: local file missing remotely, or newer than the Drive copy. Recheck the binding first:
+    // the account or workspace may have changed while this sync was pulling.
+    if connected_account(&app).as_deref() != Some(account.as_str())
+        || read_workspace(&app).map(|current| current.id) != Some(workspace.id.clone())
+    {
+        return Err(
+            "The Drive account or workspace changed during sync. Nothing was uploaded; sync again."
+                .into(),
+        );
+    }
+    ensure_mirror_binding(&mirror_path, &binding)?;
+    for (name, path, _) in push_candidates(&mirror_path, &remote, &exported_names, SLACK)? {
         let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
         let mime = mime_for(&name);
         let new_rtime: Option<String> = match remote.get(&name) {
@@ -1294,6 +1496,7 @@ pub async fn google_drive_sync_folder(
         pulled,
         pushed,
         mirror,
+        legacy_mirror,
     })
 }
 
@@ -1383,6 +1586,158 @@ mod tests {
     #[test]
     fn unsupported_binary_is_not_sent_to_the_model() {
         assert!(supported_text("image/png", b"not really a png").is_none());
+    }
+
+    fn scratch_documents(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "syzygy-mirror-{tag}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn candidates(dir: &Path) -> Vec<String> {
+        push_candidates(
+            dir,
+            &std::collections::HashMap::new(),
+            &std::collections::HashSet::new(),
+            2,
+        )
+        .unwrap()
+        .into_iter()
+        .map(|(name, _, _)| name)
+        .collect()
+    }
+
+    #[test]
+    fn each_account_and_workspace_gets_its_own_mirror_outside_the_legacy_folder() {
+        let docs = Path::new("C:/Users/test/Documents");
+        let a1 = mirror_dir_for(docs, &MirrorBinding::new("Ana@Example.com", "wsA")).unwrap();
+        let a2 = mirror_dir_for(docs, &MirrorBinding::new("ana@example.com", "wsB")).unwrap();
+        let b1 = mirror_dir_for(docs, &MirrorBinding::new("bo@example.org", "wsA")).unwrap();
+        assert_eq!(
+            a1,
+            docs.join("Syzygy Drive")
+                .join("ana@example.com")
+                .join("wsA")
+        );
+        assert_ne!(a1, a2);
+        assert_ne!(a1, b1);
+        for dir in [&a1, &a2, &b1] {
+            assert!(!dir.starts_with(docs.join(LEGACY_MIRROR)));
+        }
+        for bad in ["", "..", "../wsA", "ws/A", "ws\\A", "ws A"] {
+            assert!(mirror_dir_for(docs, &MirrorBinding::new("ana@example.com", bad)).is_err());
+        }
+        assert_eq!(account_folder("  "), "unknown-account");
+        assert_eq!(account_folder("..\\x y"), "x_y");
+    }
+
+    #[test]
+    fn a_saved_workspace_belongs_only_to_the_account_that_chose_it() {
+        let stored = |account: &str| StoredWorkspace {
+            workspace: DriveWorkspace {
+                id: "wsA".into(),
+                name: "Lab".into(),
+            },
+            account: account.into(),
+        };
+        assert!(workspace_for_account(stored("ana@example.com"), "ana@example.com").is_some());
+        assert!(workspace_for_account(stored("ana@example.com"), "bo@example.org").is_none());
+        // Pre-binding files are adopted by whichever account is linked when next read.
+        assert!(workspace_for_account(stored(""), "bo@example.org").is_some());
+        let legacy: StoredWorkspace = serde_json::from_str(r#"{"id":"wsA","name":"Lab"}"#).unwrap();
+        assert_eq!(legacy.account, "");
+    }
+
+    #[test]
+    fn the_marker_blocks_a_mirror_of_another_account_or_workspace() {
+        let docs = scratch_documents("marker");
+        let binding = MirrorBinding::new("ana@example.com", "wsA");
+        let dir = mirror_dir_for(&docs, &binding).unwrap();
+        ensure_mirror_binding(&dir, &binding).unwrap();
+        assert!(dir.join(MIRROR_MARKER).is_file());
+        ensure_mirror_binding(&dir, &binding).unwrap();
+        assert!(
+            ensure_mirror_binding(&dir, &MirrorBinding::new("ana@example.com", "wsB")).is_err()
+        );
+        assert!(ensure_mirror_binding(&dir, &MirrorBinding::new("bo@example.org", "wsA")).is_err());
+
+        // A folder that already holds files but no marker has unknown provenance: refused.
+        let unmarked = docs.join("unmarked");
+        std::fs::create_dir_all(&unmarked).unwrap();
+        std::fs::write(unmarked.join("stray.md"), "x").unwrap();
+        assert!(ensure_mirror_binding(&unmarked, &binding).is_err());
+        assert!(!unmarked.join(MIRROR_MARKER).exists());
+        let _ = std::fs::remove_dir_all(&docs);
+    }
+
+    #[test]
+    fn switching_workspace_or_account_never_offers_another_workspaces_files_for_upload() {
+        let docs = scratch_documents("isolation");
+        // Synthetic legacy shared folder from before per-workspace mirrors.
+        let legacy = docs.join(LEGACY_MIRROR);
+        std::fs::create_dir_all(&legacy).unwrap();
+        std::fs::write(legacy.join("old-workspace-plan.md"), "legacy").unwrap();
+
+        let a = MirrorBinding::new("ana@example.com", "wsA");
+        let dir_a = mirror_dir_for(&docs, &a).unwrap();
+        ensure_mirror_binding(&dir_a, &a).unwrap();
+        std::fs::write(dir_a.join("a-notes.md"), "workspace A only").unwrap();
+        assert_eq!(candidates(&dir_a), vec!["a-notes.md".to_string()]);
+
+        // Same account, different workspace: an empty mirror of its own.
+        let b = MirrorBinding::new("ana@example.com", "wsB");
+        let dir_b = mirror_dir_for(&docs, &b).unwrap();
+        ensure_mirror_binding(&dir_b, &b).unwrap();
+        assert!(candidates(&dir_b).is_empty());
+
+        // Different account, same workspace ID: also its own mirror.
+        let c = MirrorBinding::new("bo@example.org", "wsA");
+        let dir_c = mirror_dir_for(&docs, &c).unwrap();
+        ensure_mirror_binding(&dir_c, &c).unwrap();
+        assert!(candidates(&dir_c).is_empty());
+
+        // The legacy folder is reported but never part of any upload set.
+        assert_eq!(
+            legacy_mirror_with_files(&docs),
+            Some(legacy.to_string_lossy().to_string())
+        );
+        for dir in [&dir_a, &dir_b, &dir_c] {
+            assert!(!candidates(dir).contains(&"old-workspace-plan.md".to_string()));
+        }
+        assert!(legacy.join("old-workspace-plan.md").is_file());
+        let _ = std::fs::remove_dir_all(&docs);
+    }
+
+    #[test]
+    fn push_skips_the_marker_snapshots_and_files_drive_already_has() {
+        let docs = scratch_documents("push");
+        let binding = MirrorBinding::new("ana@example.com", "wsA");
+        let dir = mirror_dir_for(&docs, &binding).unwrap();
+        ensure_mirror_binding(&dir, &binding).unwrap();
+        for name in ["new.md", "same.md", "Budget.csv"] {
+            std::fs::write(dir.join(name), name).unwrap();
+        }
+        let same = file_mtime_epoch(&dir.join("same.md")).unwrap();
+        let remote = std::collections::HashMap::from([(
+            "same.md".to_string(),
+            ("id-same".to_string(), same),
+        )]);
+        let exported = std::collections::HashSet::from(["Budget.csv".to_string()]);
+        let names: Vec<String> = push_candidates(&dir, &remote, &exported, 2)
+            .unwrap()
+            .into_iter()
+            .map(|(name, _, _)| name)
+            .collect();
+        assert_eq!(names, vec!["new.md".to_string()]);
+        assert_eq!(legacy_mirror_with_files(&docs), None);
+        let _ = std::fs::remove_dir_all(&docs);
     }
 
     #[test]

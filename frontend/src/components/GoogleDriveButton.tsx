@@ -122,9 +122,16 @@ export function GoogleDriveButton() {
       const activeWorkspace = await googleDriveWorkspace()
       setWorkspace(activeWorkspace)
       logInfo('drive', `Sync: pulled ${r.pulled}, pushed ${r.pushed} (${r.mirror})`)
+      if (r.legacyMirror) {
+        logInfo('drive', `Old shared mirror not synced: ${r.legacyMirror}`)
+      }
       showFlash(
-        `✅ Synced ⬇${r.pulled} ⬆${r.pushed}`,
-        `Mirror: ${r.mirror} ↔ Drive/${activeWorkspace?.name ?? DRIVE_FOLDER}`,
+        `✅ Synced ⬇${r.pulled} ⬆${r.pushed}${r.legacyMirror ? ' · old shared folder not synced' : ''}`,
+        `Mirror: ${r.mirror} ↔ Drive/${activeWorkspace?.name ?? DRIVE_FOLDER}` +
+          (r.legacyMirror
+            ? `. Files in the old shared folder ${r.legacyMirror} are no longer synced; move any that belong to this workspace into its mirror.`
+            : ''),
+        r.legacyMirror ? 15000 : undefined,
       )
     } catch (e) {
       const msg = errorText(e)

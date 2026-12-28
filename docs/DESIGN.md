@@ -93,7 +93,7 @@ Three layers, all CSS:
   **Aphelion's** hallmark and are now false here; they were audited out — don't
   reintroduce them.
 - Plain, concrete, a little warm. Explain what a thing does and where files land
-  (real paths beat abstractions: "Documents\Syzygy, synced with Drive").
+  (real paths beat abstractions: "Documents\Syzygy Drive\you@example.com\…, synced with this workspace").
 - Errors: say what failed, why, and the one action that fixes it (see the consent-
   checkbox helper modal for tone).
 

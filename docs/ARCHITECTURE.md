@@ -852,9 +852,9 @@ installation, permission-grant UI, capability-bearing WIT, or direct mutation au
 | Sanitized diagnostic history (last 500 entries) | localStorage key `syzygy-diagnostic-log-v1` (webview) |
 | Google refresh token + client info | `<app-data>/google_auth.json` (Rust-only) |
 | Optional remote-model API keys | OS credential store under service `org.penumbra.syzygy.model-provider`; the webview reads only presence, and draft-review/scenario calls cross the Rust-owned native Send once boundary |
-| Selected Drive workspace ID/name | `<app-data>/drive_workspace.json` |
+| Selected Drive workspace ID/name | `<app-data>/drive_workspace.json` (records the account that chose it; another linked account must choose again) |
 | Models (GGUF) | `<app-data>/models/` |
-| Optional Drive mirror folder | `<Documents>/Syzygy` (manual sync with Drive folder "Syzygy") |
+| Optional Drive mirror folder | `<Documents>/Syzygy Drive/<account>/<workspace id>` (manual sync with the selected workspace only; `.syzygy-mirror.json` names its account and workspace). The pre-0.1.33 shared `<Documents>/Syzygy` is left in place and never synced |
 | Ephemeral MCP bridge descriptor | OS temp `syzygy-automation-v1.json` (port/token/PID/version only; removed on shutdown) |
 | LAN pairing key | Native-generated or existing user-chosen 32-byte base64url key file; never stored in app settings, repository, Drive, command-line arguments, or coordinator descriptors |
 | Optional LAN agent settings | `<app-config>/lan-agent.json` (enabled flag, node label, private coordinator address/port, pairing-key path only; no key contents) |

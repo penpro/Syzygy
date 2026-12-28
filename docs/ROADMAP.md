@@ -1070,6 +1070,39 @@ the capability itself. The test fails on the old key. The two-install relay poli
 remote administrator rotates itself, needs this fix released to both installations before it is
 rerun.
 
+## 2026-12-28 — fixed: Drive mirror sync was not isolated per account and workspace
+
+Found in a source review on 2026-12-18; no transfer was observed. Every Google account and
+workspace shared one optional mirror folder, `<Documents>/Syzygy`. Sync uploaded every local file
+missing from, or older in, the *currently selected* workspace. After switching workspace or account,
+files left there from the previous one could therefore be uploaded into the new one. Closing the
+document dialog triggered that sync for any knowledge folder ending in `Syzygy`. The saved
+workspace choice also did not record its account. A newly linked account could reuse the previous
+account's workspace if it had access to that folder.
+
+On `main` for the next release:
+
+- Each account and workspace has its own mirror, `<Documents>/Syzygy Drive/<account>/<workspace
+  id>`, outside the old folder. A `.syzygy-mirror.json` marker names its owner. Sync refuses a
+  folder whose marker names anything else, or one that holds unmarked files. The marker is never
+  synced either way.
+- The saved workspace records its account. Another account must choose a workspace again.
+  Pre-binding choices are adopted by the account linked when they are next read.
+- Just before uploading, sync rechecks the account and workspace. Only the bound folder's own
+  files can be uploaded.
+- The old `<Documents>/Syzygy` is left untouched and never synced. **Sync** says so while it still
+  holds files, so they can be moved by hand.
+- The document dialog syncs only when its folder is exactly the current mirror.
+
+Verified offline with synthetic files only; no Drive account was used. Rust tests cover:
+- separate folders per account and workspace;
+- refusal of other or unmarked folders;
+- an upload set after a workspace or account switch that never includes the other workspace's or
+  the old folder's files;
+- account-bound workspace choices.
+
+Vitest covers the exact-folder check for the document dialog.
+
 ## 2026-12-18 — fixed: local AI could not be unloaded and the app would not close
 
 Reported by Wes on the installed 0.1.29 app: the **LOCAL AI** switch did not unload the model, and

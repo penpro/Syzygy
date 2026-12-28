@@ -91,16 +91,35 @@ export class Cdp {
     return result.result.value
   }
 
-  // Center of the first element matching a find expression; scrolls it into view.
+  // Center of the first element matching a find expression; scrolls it into
+  // view and verifies the point is not occluded by a floating overlay (for
+  // example the editor's sticky formatting toolbar), trying several scroll
+  // positions before failing closed.
   async centerOf(findExpr) {
     const rect = await this.eval(`(() => {
       const el = ${findExpr};
       if (!el) return null;
-      el.scrollIntoView({ block: 'center', inline: 'nearest' });
+      const contained = (x, y) => {
+        const hit = document.elementFromPoint(x, y);
+        return !!hit && (hit === el || el.contains(hit) || hit.contains(el));
+      };
+      for (const block of ['center', 'end', 'start', 'nearest']) {
+        el.scrollIntoView({ block, inline: 'nearest' });
+        const r = el.getBoundingClientRect();
+        // Center first, then unoccluded fallback points inside the element
+        // (a sticky overlay can cover part of a control a person would
+        // simply click beside).
+        for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.5], [0.85, 0.5], [0.5, 0.2], [0.5, 0.8], [0.15, 0.2], [0.85, 0.8]]) {
+          const x = r.x + r.width * fx;
+          const y = r.y + r.height * fy;
+          if (contained(x, y)) return { x, y, w: r.width, h: r.height };
+        }
+      }
       const r = el.getBoundingClientRect();
-      return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height };
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, occluded: true };
     })()`)
     if (!rect || rect.w === 0) throw new Error(`element not found or zero-size: ${findExpr}`)
+    if (rect.occluded) throw new Error(`element occluded at every scroll position: ${findExpr}`)
     return rect
   }
 
@@ -119,6 +138,36 @@ export class Cdp {
       await this.send('Input.dispatchKeyEvent', { type: 'keyDown', text: ch, key: ch })
       await this.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch })
     }
+  }
+
+  // Replace a focused field's content through the real input pipeline:
+  // click to focus, select-all with a real Ctrl+A key event, then
+  // Input.insertText (the IME-level trusted input path, used for long
+  // values such as invitation and enrollment blobs where per-character
+  // typing is impractical).
+  async fill(findExpr, text) {
+    await this.click(findExpr)
+    // The editing command must be named explicitly: a bare Ctrl+A key event
+    // does not reach Chromium's editing pipeline through CDP.
+    await this.send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key: 'a', code: 'KeyA', modifiers: 2, windowsVirtualKeyCode: 65,
+      commands: ['selectAll'],
+    })
+    await this.send('Input.dispatchKeyEvent', {
+      type: 'keyUp', key: 'a', code: 'KeyA', modifiers: 2, windowsVirtualKeyCode: 65,
+    })
+    await this.send('Input.insertText', { text })
+  }
+
+  // Native <select> typeahead: focus with a real click, then a real
+  // printable key event selects the first option starting with that
+  // character without opening the OS popup.
+  async selectByKey(findExpr, char) {
+    await this.click(findExpr)
+    await this.send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key: char, text: char, windowsVirtualKeyCode: char.toUpperCase().charCodeAt(0),
+    })
+    await this.send('Input.dispatchKeyEvent', { type: 'keyUp', key: char })
   }
 
   async waitFor(expression, timeoutMs, label) {

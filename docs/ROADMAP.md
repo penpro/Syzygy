@@ -1066,9 +1066,22 @@ Verified on this PC with the relay host's admin rotating its own credential thro
 available" for the full 30-second watch. On a packaged build of the fix, the editor remounted and
 stayed live throughout, at generation 2. A store-level regression test covers the key: it changes
 for each part the provider sends or signs, not for an expiry-only change, and it never contains
-the capability itself. The test fails on the old key. The two-install relay policy gate, where a
-remote administrator rotates itself, needs this fix released to both installations before it is
-rerun.
+the capability itself. The test fails on the old key.
+
+The two-install relay policy gate then passed on 2026-12-28, with both machines on the signed 0.1.32
+Windows build (`scripts/packaged-relay-policy-gate.mjs`, evidence
+`audits/runs/PACKAGED-RELAY-POLICY-GATE-2026-12-28.json`). All 17 checks passed. That includes the
+leg that had failed on 0.1.29: after the remote administrator rotated its own credential, its
+installation-signed decision reached the relay host's shared history. The quorum legs also passed.
+A 2-of-2 policy refused the remote mutation without a bundle and at 1 of 2, and a 1-of-1 policy
+held by the remote installation let it through relay-side verification. The relay host remains
+emergency local authority, so a quorum with the host as co-signer is still covered only by the
+headless relay soak.
+
+Found while running it, not fixed: in a 1400×900 window, a relay-hosted project's controls panel
+(828 px) leaves the editor column about 60 px tall. The sticky formatting toolbar wraps to 340 px
+in that column and covers the device directory's **Register this device in project** button, so it
+cannot be clicked. The gate ran with enlarged windows; see the evidence's `operatorNotes`.
 
 ## 2026-12-28 — fixed: Drive mirror sync was not isolated per account and workspace
 

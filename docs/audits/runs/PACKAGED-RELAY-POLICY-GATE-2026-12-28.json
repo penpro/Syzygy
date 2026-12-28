@@ -1,0 +1,63 @@
+{
+  "runDate": "2026-12-28T21:08:15.096Z",
+  "runId": "vpjrd0sm",
+  "mode": "packaged-two-install-relay-approval-policy",
+  "environment": "Two physical Windows machines on the signed 0.1.32 installs. Both packaged GUIs driven with real CDP pointer/keyboard events (the second machine over an SSH tunnel to its loopback WebView2 debugger); policy inspection and configuration through the encrypted LAN MCP control plane; the app-managed relay hosted by the primary installation on the private LAN.",
+  "checks": {
+    "both installations report version 0.1.32": true,
+    "app-managed relay running on the private LAN address": true,
+    "room hosted through real UI with the host installation key enrolled as a signed device-bound admin": true,
+    "relay host authenticated to its own room and is live": true,
+    "admin invitation issued bound to the secondary installation key": true,
+    "secondary joined as a device-bound admin member through the real invitation form": true,
+    "live two-way document sync over the self-hosted relay (secondary append reached the host)": true,
+    "2-of-2 installation-key policy installed over MCP under the exact registry revision": true,
+    "relay refused the bundle-less remote mutation because its approval policy was not satisfied (credential unchanged)": true,
+    "configured-signer attempt failed closed at 1 of 2 with its approval published to the shared project": true,
+    "the secondary's installation-signed approval intent converged to the relay host": true,
+    "policy re-scoped over MCP to a 1-of-1 quorum held by the secondary installation key": true,
+    "remote mutation executed through the relay-verified approval bundle (capability rotated)": true,
+    "successful remote mutation appended an installation-signed decision to shared project history": true,
+    "member capability generation advanced exactly once under the quorum": true,
+    "the installation-signed remote-administration decision converged to the relay host": true,
+    "relay registry advanced and the admin member survived rotation (same member, new capability)": true
+  },
+  "passed": true,
+  "primaryVersion": "0.1.32",
+  "secondaryVersion": "0.1.32",
+  "relayEndpoint": "ws://192.168.1.73:37665",
+  "enrollmentLength": 247,
+  "hostConnection": "live",
+  "inviteLength": 875,
+  "signerKeyIds": [
+    "ed25519-sha256:GT8wmda-D_s7DP4Rc1giPi6qYfh1SRwWzxRiECxsd0s",
+    "ed25519-sha256:TuTLs1BnW5hn2MLz02EDl32ZfWTsjBlijwS2Zg6rDDc"
+  ],
+  "policyRevisionAfterInstall": 31,
+  "generationBefore": 1,
+  "relayRefusal": "Relay administrator approval policy was not satisfied",
+  "quorumShortfall": "This installation’s approval is now in the shared project. 1 of 2 required installation-key approvals are active. Have another configured installation approve this exact action, then retry.",
+  "rotateMessage": "Member capability rotated to generation 2 with expires 2027-01-04T21:09:38.794Z. The previous invitation can no longer connect. Its installation-signed decision was added to shared project history.",
+  "generationAfter": 2,
+  "decisionHistoryExcerpt": "Revision 33 · rotated member 491Ymtjl5FFN… · installation 2Zg6rDDc · 2026-12-28T21:09:38.957Z",
+  "finalRegistryRevision": 33,
+  "finalMemberCounts": {
+    "active": 2,
+    "admins": 2,
+    "bearerOnly": 0,
+    "deviceBound": 2,
+    "editors": 0,
+    "revoked": 0,
+    "total": 2,
+    "viewers": 0
+  },
+  "notProved": [
+    "Host-side approval publication: the relay host is emergency local authority, its mutations bypass the quorum by design, and the product surface gives it no approval-publishing control, so a full N-of-M quorum with the host as co-signer is not exercisable with two installations.",
+    "Authenticated human identity behind either installation key.",
+    "Adversarial bundle classes and stale replay (covered by the headless relay soak, not re-run here)."
+  ],
+  "operatorNotes": [
+    "Both machines ran the CI-built, updater-signed Syzygy_0.1.32_x64-setup.exe from the v0.1.32 release (SHA-256 8b2c8459771f6be3790c3f4cd3f35f4225c7ff78679fd5354c883cb5ffe74c33), installed silently, because the release could not yet publish: the macos-15 build was cancelled twice for lack of a GitHub-hosted macOS runner (a third attempt was still queued during this run).",
+    "Two earlier runs the same day stopped before the relay legs: at a 1400x900 window the relay controls panel leaves the editor column about 60 px tall and the sticky 340 px formatting toolbar covers the Register this device button (a real layout defect, tracked in ROADMAP). For this run the primary window was maximized (2560x1392 viewport) and the secondary window enlarged to 1600x1500 (1586x1493 viewport)."
+  ]
+}

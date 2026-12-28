@@ -1078,10 +1078,20 @@ held by the remote installation let it through relay-side verification. The rela
 emergency local authority, so a quorum with the host as co-signer is still covered only by the
 headless relay soak.
 
-Found while running it, not fixed: in a 1400×900 window, a relay-hosted project's controls panel
-(828 px) leaves the editor column about 60 px tall. The sticky formatting toolbar wraps to 340 px
-in that column and covers the device directory's **Register this device in project** button, so it
-cannot be clicked. The gate ran with enlarged windows; see the evidence's `operatorNotes`.
+Found while running it: in a 1400×900 window, a relay-hosted project's controls panel (828 px)
+left the editor column about 60 px tall. The sticky formatting toolbar wrapped to 340 px in that
+column and covered the device directory's **Register this device in project** button, so it could
+not be clicked. The gate ran with enlarged windows; see the evidence's `operatorNotes`. Fixed on
+`main` the same day, for the next release. The controls between the header and the editor now
+share one region capped at 42vh that scrolls on its own. The toolbar is pinned only in editor
+columns wider than 760 px.
+
+Checked on a packaged build at the default 1400×900 window on the gate's relay-hosted project:
+the controls region took 378 px and scrolled its 1069 px of content, the editor grid got 392 px,
+and the toolbar was unpinned. The device directory, this installation's **Rotate / recover**, and
+the editor text were all clickable. Maximized (2560×1392), the 1400 px editor column kept the
+pinned toolbar and the grid got 677 px, up from 434. Still open: in that wide column the pinned
+toolbar is 213 px tall, about a third of the column.
 
 ## 2026-12-28 — fixed: Drive mirror sync was not isolated per account and workspace
 

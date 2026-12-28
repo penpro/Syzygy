@@ -108,13 +108,20 @@ export function WorkspaceView() {
         </div>
       </header>
 
-      {!shared && (
-        <>
-          <LocalProjectSharingPanel project={project} />
-          <div className="self-hosted-project-strip"><SelfHostedProjectControls project={project} /></div>
-        </>
+      {/* Everything between the header and the editor shares one bounded, scrollable region so
+          tall controls (a relay room with members and approval policy is 800+ px) can never
+          squeeze the editor grid to nothing in a short window. */}
+      {(!shared || websocketShared) && (
+        <div className="workspace-controls">
+          {!shared && (
+            <>
+              <LocalProjectSharingPanel project={project} />
+              <div className="self-hosted-project-strip"><SelfHostedProjectControls project={project} /></div>
+            </>
+          )}
+          {websocketShared && <SelfHostedProjectControls project={project} />}
+        </div>
       )}
-      {websocketShared && <SelfHostedProjectControls project={project} />}
 
       <div className="workspace-grid">
         <PolicyVersionRail project={project} />

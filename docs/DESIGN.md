@@ -78,6 +78,14 @@ Three layers, all CSS:
   (flex-wrap): a page-width media query cannot see a narrow COLUMN in a wide window
   (three-pane layouts broke the presence strip 2026-11-06).
 
+- Everything between the workspace header and the editor grid lives in one `.workspace-controls`
+  region capped at 42vh with its own scroller. A relay room's controls are 800+ px. Unbounded,
+  they once squeezed the editor grid to about 60 px in a 1400×900 window, under a toolbar that
+  covered **Register this device** (2026-12-28).
+- The formatting toolbar is pinned (sticky) only when the editor column is wider than 760 px,
+  checked with a container query on the column. Narrower, it wraps to many rows, and pinned it
+  would cover most of the column, so it scrolls with the page.
+
 ## Motion
 
 - Subtle and purposeful; the splash alignment loop (4.6s) is the ceiling for flourish.

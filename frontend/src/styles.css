@@ -2557,6 +2557,14 @@ input.workspace-title-input:focus {
   font-size: 10px;
 }
 .project-archive-status.error { color: var(--error); }
+/* Controls between the workspace header and the grid. Bounded so the editor always keeps most of
+   the window; taller content scrolls inside this region instead. */
+.workspace-controls {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 42vh;
+  overflow-y: auto;
+}
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(190px, 0.78fr) minmax(420px, 3.2fr) minmax(260px, 1.18fr);
@@ -3138,6 +3146,7 @@ input.workspace-title-input:focus {
   min-height: 0;
   overflow: auto;
   padding: 18px clamp(16px, 3vw, 44px) 42px;
+  container-type: inline-size;
 }
 .research-toolbar {
   position: sticky;
@@ -3152,6 +3161,14 @@ input.workspace-title-input:focus {
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--panel) 94%, transparent);
   box-shadow: var(--glow-sm);
+}
+/* In a narrow editor column the toolbar wraps to many rows; pinned, it would cover most of the
+   column (and controls such as device registration beneath it). It scrolls with the page there. */
+@container (max-width: 760px) {
+  .research-toolbar {
+    position: relative;
+    top: auto;
+  }
 }
 .research-toolbar button {
   min-height: 30px;
